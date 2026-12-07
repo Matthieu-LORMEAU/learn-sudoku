@@ -29,3 +29,10 @@ export function conflicts(values: readonly number[]): Set<number> {
     ),
   );
 }
+
+/** The digits an empty cell can still take: none already in its row, column or box. */
+export function candidates(values: readonly number[], cell: number): number[] {
+  if (values[cell] !== 0) return [];
+  const seen = new Set(CELLS.filter((c) => c !== cell && sees(c, cell)).map((c) => values[c]));
+  return DIGITS.filter((d) => !seen.has(d));
+}

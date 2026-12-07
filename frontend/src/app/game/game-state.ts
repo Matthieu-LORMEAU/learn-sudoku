@@ -5,7 +5,7 @@ import { gradePuzzle } from '../api/fn/sudoku/grade-puzzle';
 import { newPuzzle } from '../api/fn/sudoku/new-puzzle';
 import { Hint } from '../api/models/hint';
 import { Level } from '../api/models/level';
-import { CELLS, conflicts, sees } from './grid';
+import { CELLS, candidates, conflicts, sees } from './grid';
 import { SavedGame, SavedGames } from './saved-games';
 
 const empty = (): number[] => CELLS.map(() => 0);
@@ -133,6 +133,16 @@ export class GameState {
     this.record(() => {
       this.setValue(cell, 0);
       this.setNotes(cell, []);
+    });
+  }
+
+  /** Notes every empty cell with the digits the grid still allows (bookkeeping, not solving:
+   * a wrong digit on the grid gives wrong notes). */
+  fillNotes(): void {
+    if (this.solved()) return;
+    this.record(() => {
+      const values = this.values();
+      this.notes.set(CELLS.map((cell) => candidates(values, cell)));
     });
   }
 

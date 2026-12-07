@@ -145,9 +145,26 @@ describe('Play', () => {
     expect(button('Redo')?.disabled).toBe(true);
   });
 
-  it('has no button that fills in the candidates', async () => {
-    const { button } = await render();
-    expect(button('Fill notes')).toBeUndefined();
+  it('fills the notes with the digits the grid still allows, then undoes it', async () => {
+    const { cell, key, button, fixture } = await render();
+    const label = (index: number) => cell(index).querySelector('.label')?.textContent;
+    await key(3, '1');
+    button('Fill notes')?.click();
+    await fixture.whenStable();
+    // From the digits on the grid, even a wrong one (the 1), never from the solution.
+    expect(label(2)).toBe('Row 1, column 3: empty, notes 2 4');
+    expect(label(3)).toBe('Row 1, column 4: 1');
+    button('Undo')?.click();
+    await fixture.whenStable();
+    expect(label(2)).toBe('Row 1, column 3: empty');
+  });
+
+  it('placing a digit removes it from the notes of its row, column and box', async () => {
+    const { cell, key, button, fixture } = await render();
+    button('Fill notes')?.click();
+    await fixture.whenStable();
+    await key(3, '2');
+    expect(cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty, notes 1 4');
   });
 
   it('starts a puzzle of the chosen level', async () => {

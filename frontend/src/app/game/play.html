@@ -131,6 +131,7 @@
           Redo
         </button>
         <button matButton="tonal" type="button" (click)="state.erase()">Erase</button>
+        <button matButton="tonal" type="button" (click)="state.fillNotes()">Fill notes</button>
         <mat-slide-toggle
           [checked]="state.notesMode()"
           (change)="state.notesMode.set($event.checked)"
@@ -149,7 +150,8 @@
       </button>
       <p class="help">
         Select a cell, then type or tap a digit. Arrows move, N toggles notes, Backspace erases,
-        Ctrl+Z undoes, Ctrl+Y redoes.
+        Ctrl+Z undoes, Ctrl+Y redoes. Fill notes writes every digit each empty cell can still take;
+        placing a digit removes it from the notes it rules out.
       </p>
     </div>
   </div>
