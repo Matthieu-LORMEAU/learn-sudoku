@@ -3,6 +3,14 @@ import { Messages, joinList } from './en';
 export const ZH: Messages = {
   name: '中文',
   nav: { main: '主菜单', play: '游戏', techniques: '技巧', language: '语言' },
+  seo: {
+    playTitle: 'Learn Sudoku · 免费数独，提示教你解题',
+    playDescription: '免费玩数独，从简单到专家。卡住了？提示会一步步讲解该用的技巧，让你越解越好。',
+    techniquesTitle: '数独解题技巧（附例题） · Learn Sudoku',
+    techniquesDescription:
+      '通过真实例题学习数独技巧：隐性唯一、显性唯一、数对、区块、X-Wing、Swordfish、XY-Wing 等。',
+    techniqueTitle: (name) => `${name}：数独技巧讲解（附例题） · Learn Sudoku`,
+  },
   install: {
     label: '安装应用',
     text: '安装 Learn Sudoku：一键开玩，离线也能玩。',
@@ -79,6 +87,7 @@ export const ZH: Messages = {
   },
   techniques: {
     title: '解题技巧',
+    all: '全部技巧',
     introBefore:
       '这里的每道题都能仅靠逻辑、用下面的技巧解出：题目的难度取决于它需要的最难技巧。' +
       '打开一个技巧，就能在真实局面中试一试。游戏中卡住了？',

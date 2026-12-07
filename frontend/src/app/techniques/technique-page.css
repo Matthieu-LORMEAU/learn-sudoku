@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+h2 {
+  font: var(--mat-sys-headline-small);
+  font-family: var(--cozy-serif);
+  font-weight: 700;
+}
+
+.back {
+  color: var(--mat-sys-primary);
+}
+
+.rare {
+  color: var(--mat-sys-on-surface-variant);
+}
