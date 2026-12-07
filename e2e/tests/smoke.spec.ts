@@ -23,3 +23,14 @@ test("the home page has no accessibility violations", async ({ page }) => {
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test("search engines get robots.txt, the sitemap and each page's description", async ({
+  page,
+  request,
+}) => {
+  expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("<urlset");
+  await page.goto("/techniques");
+  await expect(page).toHaveTitle(/techniques/i);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /X-Wing/);
+});
