@@ -51,6 +51,8 @@ export class Board {
   /** The hint to draw: its houses, pattern, candidates and moves. */
   readonly hint = input<Hint | null>(null);
   readonly selected = model<number | null>(null);
+  /** Tapping the selected cell again switches it. */
+  readonly notesMode = model(false);
   readonly cellKey = output<KeyboardEvent>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -96,6 +98,7 @@ export class Board {
   });
 
   protected select(cell: number): void {
+    if (this.selected() === cell) this.notesMode.update((on) => !on);
     this.selected.set(cell);
   }
 

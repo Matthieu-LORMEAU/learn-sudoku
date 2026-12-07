@@ -48,7 +48,7 @@ export const DE: Messages = {
     notes: 'Notizen',
     teachMe: 'Bring es mir bei',
     help:
-      'Wähle eine Zelle und tippe eine Ziffer. Pfeiltasten bewegen, N schaltet Notizen um, ' +
+      'Wähle eine Zelle und tippe eine Ziffer. Pfeiltasten bewegen, Leertaste oder erneutes Tippen auf die Zelle schaltet Notizen um, ' +
       'Rücktaste löscht, Strg+Z macht rückgängig, Strg+Y wiederholt. „Notizen ausfüllen“ ' +
       'schreibt jede Ziffer, die eine leere Zelle noch annehmen kann; eine gesetzte Ziffer ' +
       'verschwindet aus den Notizen, die sie ausschließt. „Notizen löschen“ entfernt sie alle.',

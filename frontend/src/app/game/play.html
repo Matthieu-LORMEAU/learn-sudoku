@@ -53,6 +53,7 @@
       [conflicts]="state.conflicts()"
       [hint]="state.hintShown() ? state.hint() : null"
       [(selected)]="state.selected"
+      [(notesMode)]="state.notesMode"
       (cellKey)="onKey($event)"
     />
 

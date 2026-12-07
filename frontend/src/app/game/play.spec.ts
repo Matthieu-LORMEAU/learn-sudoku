@@ -39,8 +39,9 @@ describe('Play', () => {
     const button = (name: string) =>
       [...page.querySelectorAll('button')].find((b) => b.textContent?.trim() === name) as
         HTMLButtonElement | undefined;
+    // Clicking the selected cell again would switch notes mode.
     const key = async (index: number, k: string) => {
-      cell(index).click();
+      if (cell(index).getAttribute('aria-selected') !== 'true') cell(index).click();
       cell(index).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
       await fixture.whenStable();
     };
@@ -97,16 +98,49 @@ describe('Play', () => {
 
   it('writes notes in notes mode', async () => {
     const { cell, key } = await render();
-    await key(2, 'n');
+    await key(2, ' ');
     await key(2, '1');
     await key(2, '4');
     expect(cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty, notes 1 4');
   });
 
+  it('space switches between digits and notes', async () => {
+    const { cell, key } = await render();
+    await key(2, ' ');
+    await key(2, '1');
+    expect(cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty, notes 1');
+    await key(2, ' ');
+    await key(2, '4');
+    expect(cell(2).querySelector('.value')?.textContent).toBe('4');
+  });
+
+  it('tapping the selected cell again switches between digits and notes', async () => {
+    const { fixture, cell, key } = await render();
+    cell(2).click();
+    cell(2).click();
+    await fixture.whenStable();
+    await key(2, '1');
+    expect(cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty, notes 1');
+    cell(2).click();
+    await fixture.whenStable();
+    await key(2, '4');
+    expect(cell(2).querySelector('.value')?.textContent).toBe('4');
+  });
+
+  it('the selected cell shows whether a digit or a note will be written', async () => {
+    const { fixture, cell } = await render();
+    cell(2).click();
+    await fixture.whenStable();
+    expect(cell(2).classList).not.toContain('notes-mode');
+    cell(2).click();
+    await fixture.whenStable();
+    expect(cell(2).classList).toContain('notes-mode');
+  });
+
   it('a note replaces a digit entered in the cell', async () => {
     const { cell, key } = await render();
     await key(2, '4');
-    await key(2, 'n');
+    await key(2, ' ');
     await key(2, '1');
     expect(cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty, notes 1');
   });
@@ -204,7 +238,7 @@ describe('Play', () => {
 
   it('teaches the technique first, then shows where, then applies it', async () => {
     const ui = await render();
-    await ui.key(3, 'n');
+    await ui.key(3, ' ');
     await ui.key(3, '2');
     const body = await askHint(ui, hint({}));
     expect(body.puzzle).toEqual(PUZZLE);

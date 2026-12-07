@@ -82,6 +82,13 @@
   background: var(--mat-sys-primary-container);
 }
 
+/* Notes mode: only a corner of the selected cell is tinted, like a pencil mark. */
+.cell.selected.notes-mode {
+  background:
+    linear-gradient(135deg, var(--mat-sys-tertiary-container) 0 32%, transparent 32%),
+    var(--mat-sys-surface-container-high);
+}
+
 .cell.wrong {
   background: var(--mat-sys-error-container);
 }
