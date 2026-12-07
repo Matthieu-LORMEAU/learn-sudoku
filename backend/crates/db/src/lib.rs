@@ -3,7 +3,6 @@
 //! a transaction that `app` opens with `pool.begin()`.
 
 pub mod health;
-pub mod notes; // example: notes
 
 use std::time::Duration;
 

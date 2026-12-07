@@ -87,25 +87,3 @@ up:
 
 down:
     docker compose down
-
-# Delete the notes example (backend, frontend, e2e, its doc lines), reset the dev database, regenerate
-remove-example:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    rm -rf backend/crates/*/src/notes.rs backend/crates/api/tests/notes.rs \
-      backend/migrations/*_notes.sql frontend/src/app/notes e2e/tests/notes.spec.ts
-    touch backend/migrations/.gitkeep
-    { git grep -l 'example: notes' -- ':!justfile' || true; } | xargs -r sed -i '/example: notes/d'
-    # Crate dependencies only the example used. The workspace keeps them: the next feature needs
-    # them back without a new approval.
-    (cd backend && workspace=$(cat Cargo.toml) \
-      && cargo remove -q -p domain thiserror uuid && cargo remove -q -p db domain \
-      && cargo remove -q -p app domain && cargo remove -q -p app --dev sqlx \
-      && cargo remove -q -p api domain uuid && cargo remove -q -p api --dev serde_json \
-      && printf '%s\n' "$workspace" > Cargo.toml && cargo fmt)
-    (cd frontend && npx prettier --log-level warn --write src/app/app.routes.ts)
-    just reset-db >/dev/null
-    just prepare gen-api
-    sed -i '/^# Delete the notes example/,$d' justfile
-    sed -i '${/^$/d}' justfile
-    echo "Example removed. Check everything with: just verify"

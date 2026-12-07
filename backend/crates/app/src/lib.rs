@@ -1,7 +1,6 @@
 //! Use cases: coordinate domain rules and db calls, and own the transactions.
 
 pub mod health;
-pub mod notes; // example: notes
 
 pub use db::{MIGRATOR, PgPool, connect, migrate};
 

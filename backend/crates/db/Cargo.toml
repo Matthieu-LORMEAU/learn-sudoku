@@ -9,6 +9,5 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-domain.workspace = true
 log.workspace = true
 sqlx.workspace = true

@@ -17,7 +17,6 @@ api → app → domain,  app → db → domain
 
 ## Conventions
 - Same file name per domain in every crate: users.rs, orders.rs.
-- See notes.rs in each crate (and api/tests/notes.rs) as the example. <!-- example: notes -->
 - All routes under `/api`, registered in api/src/lib.rs `routes()`. Every route and DTO is
   annotated for utoipa.
 - Extractors: `ApiJson<T>`, `ApiQuery<T>`, `ApiPath<T>` (their errors become Problem Details too).

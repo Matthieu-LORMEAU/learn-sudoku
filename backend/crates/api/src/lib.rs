@@ -2,7 +2,6 @@
 
 mod error;
 mod health;
-mod notes; // example: notes
 
 use std::{any::Any, time::Duration};
 
@@ -33,10 +32,7 @@ pub struct AppState {
 struct ApiDoc;
 
 fn routes() -> OpenApiRouter<AppState> {
-    let api = OpenApiRouter::new()
-        .routes(routes!(notes::create_note, notes::list_notes)) // example: notes
-        .routes(routes!(notes::get_note)) // example: notes
-        .routes(routes!(health::health));
+    let api = OpenApiRouter::new().routes(routes!(health::health));
     OpenApiRouter::with_openapi(ApiDoc::openapi()).nest("/api", api)
 }
 

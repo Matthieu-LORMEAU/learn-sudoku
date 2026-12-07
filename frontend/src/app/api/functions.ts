@@ -3,9 +3,3 @@
 
 export type { Health$Params as Health$Params } from './fn/health/health';
 export { health as health } from './fn/health/health';
-export type { ListNotes$Params as ListNotes$Params } from './fn/notes/list-notes';
-export { listNotes as listNotes } from './fn/notes/list-notes';
-export type { CreateNote$Params as CreateNote$Params } from './fn/notes/create-note';
-export { createNote as createNote } from './fn/notes/create-note';
-export type { GetNote$Params as GetNote$Params } from './fn/notes/get-note';
-export { getNote as getNote } from './fn/notes/get-note';

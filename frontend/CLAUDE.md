@@ -13,7 +13,6 @@ Follow the official Angular style guide and CLI defaults. Create files with `npx
   e.g. `inject(Api).invoke(listOrders, { limit: 20 })`.
 - Errors from the API are Problem Details. `problemInterceptor` (src/app/errors.ts) shows their
   `detail` for every call; components only catch to stop their own work.
-- See src/app/notes/ as the example: a page, its spec, its route. <!-- example: notes -->
 - Strict TS + strictTemplates; eslint blocks `any`, `!` and `as` casts (except in tests).
 - Accessible by default: semantic HTML, labels on inputs, keyboard usable. angular-eslint's
   accessibility rules and axe (in e2e) check it.

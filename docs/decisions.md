@@ -17,7 +17,6 @@ One line each: decision, then why. Change by discussion, then update here.
 - Lists page by "older than the last id" (UUIDv7 primary keys), at most 100 items: no OFFSET.
 - Dates and times: the `time` crate (in the workspace, with sqlx and utoipa support on), `timestamptz` columns, UTC in
   the API; chrono is unmaintained (RUSTSEC-2026-0543), so cargo-deny refuses it.
-- A small example feature (notes) shows every layer; `just remove-example` deletes it. <!-- example: notes -->
 
 ## Security
 - Content-Security-Policy with `script-src 'self'` in the local nginx; inlined critical CSS is off for it.

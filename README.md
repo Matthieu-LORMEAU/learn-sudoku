@@ -42,7 +42,6 @@ claude                        # inside it: describe the feature you want
 | `just gen-api` | regenerate the typed Angular client from the backend's OpenAPI |
 | `just e2e` | Playwright main flows (inside the container) |
 | `just up` / `just down` | production-like stack (on your computer) |
-| `just remove-example` | delete the notes example <!-- example: notes --> |
 
 ## What's included
 
@@ -52,4 +51,3 @@ claude                        # inside it: describe the feature you want
 - One error format (Problem Details) from the backend to the screen, logs with request ids,
   security headers, accessibility checks.
 - CI: lints, tests, coverage, dependency and migration checks, end-to-end tests.
-- A small notes feature through every layer, with its tests, for the AI to copy. <!-- example: notes -->

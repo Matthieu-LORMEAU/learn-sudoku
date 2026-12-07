@@ -37,9 +37,6 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
   only once no code uses the old one. Running code then keeps working on the new schema.
 - Lists are paginated (`domain::page::Limit`, ≤ 100). Every query filtering a big table has an index.
 
-## Example <!-- example: notes -->
-- `notes` is a small example feature through every layer and its tests: copy its patterns. <!-- example: notes -->
-- `just remove-example` deletes it when the project no longer needs it. <!-- example: notes -->
 
 ## Never
 - Edit generated code: frontend/src/app/api/, backend/.sqlx/ (regenerate instead).
