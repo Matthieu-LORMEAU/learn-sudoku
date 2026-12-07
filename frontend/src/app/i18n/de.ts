@@ -44,13 +44,14 @@ export const DE: Messages = {
     redo: 'Wiederholen',
     erase: 'Löschen',
     fillNotes: 'Notizen ausfüllen',
+    clearNotes: 'Notizen löschen',
     notes: 'Notizen',
     teachMe: 'Bring es mir bei',
     help:
       'Wähle eine Zelle und tippe eine Ziffer. Pfeiltasten bewegen, N schaltet Notizen um, ' +
       'Rücktaste löscht, Strg+Z macht rückgängig, Strg+Y wiederholt. „Notizen ausfüllen“ ' +
       'schreibt jede Ziffer, die eine leere Zelle noch annehmen kann; eine gesetzte Ziffer ' +
-      'verschwindet aus den Notizen, die sie ausschließt.',
+      'verschwindet aus den Notizen, die sie ausschließt. „Notizen löschen“ entfernt sie alle.',
     yourGames: 'Deine Spiele',
   },
   board: {

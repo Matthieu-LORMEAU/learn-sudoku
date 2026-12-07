@@ -41,11 +41,12 @@ export const ZH: Messages = {
     redo: '重做',
     erase: '擦除',
     fillNotes: '填写笔记',
+    clearNotes: '清除笔记',
     notes: '笔记',
     teachMe: '教我',
     help:
       '选择一个格子，然后输入或点击数字。方向键移动，N 切换笔记，Backspace 擦除，Ctrl+Z 撤销，' +
-      'Ctrl+Y 重做。“填写笔记”会在每个空格写下所有仍可填的数字；填入一个数字后，它会从相关的笔记中消失。',
+      'Ctrl+Y 重做。“填写笔记”会在每个空格写下所有仍可填的数字；填入一个数字后，它会从相关的笔记中消失。“清除笔记”会全部清除。',
     yourGames: '你的游戏',
   },
   board: {

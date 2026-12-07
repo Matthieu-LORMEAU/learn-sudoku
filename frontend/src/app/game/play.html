@@ -143,9 +143,15 @@
         <button matButton="tonal" type="button" (click)="state.erase()">
           {{ t().play.erase }}
         </button>
-        <button matButton="tonal" type="button" (click)="state.fillNotes()">
-          {{ t().play.fillNotes }}
-        </button>
+        @if (state.hasNotes()) {
+          <button matButton="tonal" type="button" (click)="state.clearNotes()">
+            {{ t().play.clearNotes }}
+          </button>
+        } @else {
+          <button matButton="tonal" type="button" (click)="state.fillNotes()">
+            {{ t().play.fillNotes }}
+          </button>
+        }
         <mat-slide-toggle
           [checked]="state.notesMode()"
           (change)="state.notesMode.set($event.checked)"

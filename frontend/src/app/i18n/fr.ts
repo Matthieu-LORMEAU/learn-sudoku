@@ -47,13 +47,14 @@ export const FR: Messages = {
     redo: 'Rétablir',
     erase: 'Effacer',
     fillNotes: 'Remplir les notes',
+    clearNotes: 'Effacer les notes',
     notes: 'Notes',
     teachMe: 'Apprends-moi',
     help:
       'Choisissez une case, puis tapez ou touchez un chiffre. Les flèches déplacent, N active les ' +
       'notes, Retour arrière efface, Ctrl+Z annule, Ctrl+Y rétablit. « Remplir les notes » écrit ' +
       'tous les chiffres encore possibles dans chaque case vide ; placer un chiffre le retire des ' +
-      'notes qu’il exclut.',
+      'notes qu’il exclut. « Effacer les notes » les retire toutes.',
     yourGames: 'Vos parties',
   },
   board: {

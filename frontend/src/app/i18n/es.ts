@@ -44,12 +44,13 @@ export const ES: Messages = {
     redo: 'Rehacer',
     erase: 'Borrar',
     fillNotes: 'Rellenar notas',
+    clearNotes: 'Borrar notas',
     notes: 'Notas',
     teachMe: 'Enséñame',
     help:
       'Elige una celda y escribe o toca un dígito. Las flechas mueven, N activa las notas, ' +
       'Retroceso borra, Ctrl+Z deshace, Ctrl+Y rehace. «Rellenar notas» escribe todos los dígitos ' +
-      'que cada celda vacía aún admite; al colocar un dígito, se quita de las notas que descarta.',
+      'que cada celda vacía aún admite; al colocar un dígito, se quita de las notas que descarta. «Borrar notas» las quita todas.',
     yourGames: 'Tus partidas',
   },
   board: {
