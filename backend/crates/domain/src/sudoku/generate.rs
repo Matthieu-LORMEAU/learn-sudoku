@@ -37,12 +37,8 @@ const EASY_MIN_GIVENS: usize = 36;
 /// triple and nothing harder (about 1 attempt in 200, under 1.5 s in a release build).
 const ATTEMPTS: usize = 1000;
 
-/// The level of the hardest technique needed when solving the easiest way at each step;
-/// `None` when these techniques can't solve the puzzle.
-pub fn grade(puzzle: &Grid) -> Option<Difficulty> {
-    grade_within(puzzle, Difficulty::Expert)
-}
-
+/// The level of the hardest technique needed when solving the easiest way at each step, up to
+/// `max`; `None` when those techniques can't solve the puzzle.
 fn grade_within(puzzle: &Grid, max: Difficulty) -> Option<Difficulty> {
     let mut board = Board::new(puzzle.clone());
     let mut hardest = Difficulty::Easy;
@@ -64,10 +60,7 @@ pub fn generate(difficulty: Difficulty, seed: u64) -> Grid {
         let Some(full) = solve::random_full_grid(&mut rng) else {
             continue;
         };
-        let puzzle = carve(&full, difficulty, &mut rng);
-        let Some(level) = grade(&puzzle) else {
-            continue;
-        };
+        let (puzzle, level) = carve(&full, difficulty, &mut rng);
         if level == difficulty {
             return puzzle;
         }
@@ -79,34 +72,40 @@ pub fn generate(difficulty: Difficulty, seed: u64) -> Grid {
 }
 
 /// Empties cells (with their mirror cell) in random order while the puzzle keeps one
-/// solution and stays solvable with the techniques of `difficulty`.
-fn carve(full: &Grid, difficulty: Difficulty, rng: &mut Rng) -> Grid {
+/// solution and stays solvable with the techniques of `difficulty`; returns it with its level.
+fn carve(full: &Grid, difficulty: Difficulty, rng: &mut Rng) -> (Grid, Difficulty) {
     let min_givens = if difficulty == Difficulty::Easy {
         EASY_MIN_GIVENS
     } else {
         0
     };
     let mut puzzle = full.clone();
+    let mut level = Difficulty::Easy;
     let mut cells: Vec<Cell> = Cell::all().filter(|c| c.index() <= 40).collect();
     rng.shuffle(&mut cells);
     for cell in cells {
         let mut fewer = puzzle.clone();
         fewer.set(cell, None);
         fewer.set(cell.opposite(), None);
-        if fewer.filled() >= min_givens
-            && solve::has_one_solution(&fewer)
-            && grade_within(&fewer, difficulty).is_some()
-        {
+        if fewer.filled() < min_givens || solve::solution(&fewer).is_none() {
+            continue;
+        }
+        if let Some(graded) = grade_within(&fewer, difficulty) {
             puzzle = fewer;
+            level = graded;
         }
     }
-    puzzle
+    (puzzle, level)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::sudoku::{next_step, solution};
+
+    fn grade(puzzle: &Grid) -> Option<Difficulty> {
+        grade_within(puzzle, Difficulty::Expert)
+    }
 
     fn check_generated(difficulty: Difficulty, seed: u64) {
         let puzzle = generate(difficulty, seed);

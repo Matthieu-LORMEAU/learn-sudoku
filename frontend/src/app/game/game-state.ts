@@ -23,11 +23,11 @@ export class GameState {
   readonly loading = signal(false);
   /** The level of the puzzle being created, until it arrives. */
   readonly creating = signal<Level | null>(null);
-  readonly started = signal(false);
   readonly hint = signal<Hint | null>(null);
   /** The hint first names its technique; "Show me" then reveals where it applies. */
   readonly hintShown = signal(false);
 
+  readonly started = computed(() => this.givens().some((v) => v !== 0));
   readonly conflicts = computed(() => conflicts(this.values()));
   readonly solved = computed(
     () => this.started() && this.values().every((v) => v !== 0) && this.conflicts().size === 0,
@@ -44,7 +44,6 @@ export class GameState {
       this.notes.set(noNotes());
       this.selected.set(null);
       this.closeHint();
-      this.started.set(true);
     } catch {
       // The problem interceptor already shows the error to the user.
     } finally {
@@ -92,7 +91,7 @@ export class GameState {
       });
       this.hint.set(hint);
       // A mistake or a revealed answer has no technique to guess first.
-      this.hintShown.set(['wrongDigits', 'wrongNotes', 'reveal'].includes(hint.technique));
+      this.hintShown.set(hint.kind !== 'step');
     } catch {
       // The problem interceptor already shows the error to the user.
     } finally {
@@ -112,24 +111,16 @@ export class GameState {
   applyHint(): void {
     const hint = this.hint();
     if (!hint) return;
-    if (hint.placement) {
-      this.place(hint.placement.cell, hint.placement.digit);
-    } else if (hint.technique === 'wrongDigits') {
-      for (const { cell } of hint.pattern) this.setValue(cell, 0);
-    } else if (hint.technique === 'wrongNotes') {
-      for (const { cell, digit } of hint.pattern) {
-        this.setNotes(
-          cell,
-          [...this.notes()[cell], digit].sort((a, b) => a - b),
-        );
-      }
-    } else {
+    for (const cell of hint.clear) this.setValue(cell, 0);
+    for (const { cell, digit } of hint.addNotes) this.addNote(cell, digit);
+    if (hint.candidates.length) {
       // The step reasoned on these candidates: they become the notes, minus what it removed.
       const removed = new Set(hint.eliminations.map(({ cell, digit }) => cell * 10 + digit));
       this.notes.set(
         hint.candidates.map((digits, cell) => digits.filter((d) => !removed.has(cell * 10 + d))),
       );
     }
+    if (hint.placement) this.place(hint.placement.cell, hint.placement.digit);
     this.closeHint();
   }
 
@@ -145,11 +136,20 @@ export class GameState {
 
   private toggleNote(cell: number, digit: number): void {
     const digits = this.notes()[cell];
+    if (digits.includes(digit)) {
+      this.setNotes(
+        cell,
+        digits.filter((d) => d !== digit),
+      );
+    } else {
+      this.addNote(cell, digit);
+    }
+  }
+
+  private addNote(cell: number, digit: number): void {
     this.setNotes(
       cell,
-      digits.includes(digit)
-        ? digits.filter((d) => d !== digit)
-        : [...digits, digit].sort((a, b) => a - b),
+      [...this.notes()[cell], digit].sort((a, b) => a - b),
     );
   }
 

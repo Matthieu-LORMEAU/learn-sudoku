@@ -53,7 +53,17 @@ pub struct HintRequest {
     notes: Vec<Vec<u8>>,
 }
 
-/// What the hint is about: a technique, a mistake to fix, or a revealed answer.
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum HintKind {
+    /// A technique to learn and apply.
+    Step,
+    /// Digits or notes to fix before any technique makes sense.
+    Mistake,
+    /// No technique applies: the answer of one cell.
+    Reveal,
+}
+
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub enum Technique {
@@ -71,12 +81,6 @@ pub enum Technique {
     XyWing,
     Swordfish,
     Jellyfish,
-    /// Placed digits that aren't in the solution (`pattern`): clear them.
-    WrongDigits,
-    /// Notes missing the digit the solution needs (`pattern`): add them back.
-    WrongNotes,
-    /// No technique applies: `placement` is the answer of one cell.
-    Reveal,
 }
 
 impl From<DomainTechnique> for Technique {
@@ -149,59 +153,76 @@ impl From<(Cell, Digit)> for CellDigit {
     }
 }
 
+/// A hint, as what to look at and what applying it changes. Cells are 0 to 80, row by row.
 #[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct Hint {
-    technique: Technique,
-    /// This instance of the technique, in words.
+    kind: HintKind,
+    /// The technique, for a step.
+    technique: Option<Technique>,
+    /// This hint, in words.
     explanation: String,
     /// Rows, columns and boxes to look at.
     houses: Vec<House>,
-    /// The candidates (or digits) that make the pattern.
+    /// The candidates that make the pattern.
     pattern: Vec<CellDigit>,
-    /// The digit the step places, if it places one.
+    /// Placed digits the reasoning relies on.
+    because: Vec<u8>,
+    /// The digit to place, if any.
     placement: Option<CellDigit>,
-    /// The candidates the step removes.
+    /// Candidates to remove.
     eliminations: Vec<CellDigit>,
-    /// The candidates of every cell the reasoning starts from (81 lists, empty for a filled
-    /// cell); no lists when the hint isn't a technique.
+    /// Cells whose digit must be cleared.
+    clear: Vec<u8>,
+    /// Notes to put back.
+    add_notes: Vec<CellDigit>,
+    /// For a step that reasons on candidates: the candidates of every cell it starts from (81
+    /// lists, empty for a filled cell). Otherwise no lists.
     candidates: Vec<Vec<u8>>,
 }
 
 impl From<DomainHint> for Hint {
     fn from(hint: DomainHint) -> Self {
-        let explanation = hint.explanation();
         let empty = Self {
-            technique: Technique::Reveal,
-            explanation,
+            kind: HintKind::Mistake,
+            technique: None,
+            explanation: hint.explanation(),
             houses: vec![],
             pattern: vec![],
+            because: vec![],
             placement: None,
             eliminations: vec![],
+            clear: vec![],
+            add_notes: vec![],
             candidates: vec![],
         };
         match hint {
             DomainHint::WrongDigits(wrong) => Self {
-                technique: Technique::WrongDigits,
-                pattern: cell_digits(&wrong),
+                clear: wrong.iter().map(|(c, _)| c.index()).collect(),
                 ..empty
             },
             DomainHint::WrongNotes(missing) => Self {
-                technique: Technique::WrongNotes,
-                pattern: cell_digits(&missing),
+                add_notes: cell_digits(&missing),
                 ..empty
             },
             DomainHint::Reveal(cell, digit) => Self {
-                pattern: cell_digits(&[(cell, digit)]),
+                kind: HintKind::Reveal,
                 placement: Some((cell, digit).into()),
                 ..empty
             },
             DomainHint::Step(step, board) => Self {
-                technique: step.technique.into(),
+                kind: HintKind::Step,
+                technique: Some(step.technique.into()),
                 houses: step.houses.into_iter().map(House::from).collect(),
                 pattern: cell_digits(&step.pattern),
+                because: step.because.iter().map(|c| c.index()).collect(),
                 placement: step.placement.map(CellDigit::from),
                 eliminations: cell_digits(&step.eliminations),
-                candidates: candidates(&board),
+                candidates: if step.technique.uses_candidates() {
+                    candidates(&board)
+                } else {
+                    vec![]
+                },
                 ..empty
             },
         }

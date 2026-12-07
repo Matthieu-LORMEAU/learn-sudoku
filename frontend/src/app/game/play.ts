@@ -13,7 +13,7 @@ import {
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { RouterLink } from '@angular/router';
 import { Level } from '../api/models/level';
-import { LESSONS } from '../techniques/lessons';
+import { LESSONS, LEVELS, Lesson, OTHER_HINTS } from '../techniques/lessons';
 import { Board } from './board';
 import { GameState } from './game-state';
 import { DIGITS } from './grid';
@@ -41,12 +41,13 @@ import { DIGITS } from './grid';
 export class Play {
   protected readonly state = inject(GameState);
   protected readonly digits = DIGITS;
-  protected readonly levels: Level[] = ['easy', 'medium', 'hard', 'expert'];
+  protected readonly levels = LEVELS;
   /** The level the next "New game" starts. */
   protected readonly level = signal<Level>(this.state.difficulty());
-  protected readonly lesson = computed(() => {
+  protected readonly lesson = computed((): Lesson | null => {
     const hint = this.state.hint();
-    return hint ? LESSONS[hint.technique] : null;
+    if (hint?.technique) return LESSONS[hint.technique];
+    return !hint || hint.kind === 'step' ? null : OTHER_HINTS[hint.kind];
   });
 
   constructor() {

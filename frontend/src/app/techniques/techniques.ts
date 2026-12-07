@@ -1,8 +1,7 @@
 import { TitleCasePipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Level } from '../api/models/level';
-import { LESSONS, Lesson } from './lessons';
+import { LESSONS, LEVELS } from './lessons';
 
 @Component({
   selector: 'app-techniques',
@@ -11,9 +10,7 @@ import { LESSONS, Lesson } from './lessons';
   styleUrl: './techniques.css',
 })
 export class Techniques {
-  protected readonly levels: { level: Level; lessons: Lesson[] }[] = (
-    ['easy', 'medium', 'hard', 'expert'] satisfies Level[]
-  ).map((level) => ({
+  protected readonly levels = LEVELS.map((level) => ({
     level,
     lessons: Object.values(LESSONS).filter((lesson) => lesson.level === level),
   }));

@@ -14,13 +14,6 @@ pub fn solution(puzzle: &Grid) -> Option<Grid> {
     }
 }
 
-pub(super) fn has_one_solution(puzzle: &Grid) -> bool {
-    Search::new(puzzle).is_some_and(|mut search| {
-        search.run(2, None);
-        search.count == 1
-    })
-}
-
 /// A random full, valid grid.
 pub(super) fn random_full_grid(rng: &mut Rng) -> Option<Grid> {
     let mut search = Search::new(&Grid::empty())?;
@@ -94,10 +87,17 @@ impl Search {
             return;
         }
         // The empty cell with the fewest options keeps the search tree small.
-        let Some(cell) = Cell::all()
-            .filter(|c| self.grid.get(*c).is_none())
-            .min_by_key(|c| self.free(*c).len())
-        else {
+        let mut fewest: Option<(Cell, usize)> = None;
+        for cell in Cell::all().filter(|c| self.grid.get(*c).is_none()) {
+            let options = self.free(cell).len();
+            if fewest.is_none_or(|(_, least)| options < least) {
+                fewest = Some((cell, options));
+                if options <= 1 {
+                    break;
+                }
+            }
+        }
+        let Some((cell, _)) = fewest else {
             self.count += 1;
             if self.first.is_none() {
                 self.first = Some(self.grid.clone());
@@ -142,7 +142,6 @@ mod tests {
     #[test]
     fn a_puzzle_with_several_solutions_has_no_single_solution() {
         assert_eq!(solution(&Grid::empty()), None);
-        assert!(!has_one_solution(&Grid::empty()));
     }
 
     #[test]

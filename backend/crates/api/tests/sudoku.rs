@@ -78,11 +78,12 @@ async fn a_hint_names_the_technique_and_shows_where(pool: PgPool) {
     let response = hint(pool, &cells(PUZZLE)).await;
     assert_eq!(response.status(), StatusCode::OK);
     let hint = json_body(response).await;
+    assert_eq!(hint["kind"], "step");
     assert_eq!(hint["technique"], "hiddenSingle");
     assert!(hint["explanation"].as_str().unwrap().contains("must be"));
     assert!(hint["placement"]["cell"].is_u64());
     assert_eq!(hint["houses"].as_array().unwrap().len(), 1);
-    assert_eq!(hint["candidates"].as_array().unwrap().len(), 81);
+    assert!(!hint["because"].as_array().unwrap().is_empty());
 }
 
 #[sqlx::test(migrator = "app::MIGRATOR")]
@@ -90,8 +91,8 @@ async fn a_wrong_digit_is_the_hint(pool: PgPool) {
     let mut progress = cells(PUZZLE);
     progress[2] = 1;
     let hint = json_body(hint(pool, &progress).await).await;
-    assert_eq!(hint["technique"], "wrongDigits");
-    assert_eq!(hint["pattern"], json!([{ "cell": 2, "digit": 1 }]));
+    assert_eq!(hint["kind"], "mistake");
+    assert_eq!(hint["clear"], json!([2]));
 }
 
 #[sqlx::test(migrator = "app::MIGRATOR")]

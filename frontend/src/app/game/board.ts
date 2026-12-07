@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, inject } from '@angular/core';
-import { CELLS, DIGITS, boxOf, colOf, rowOf, sees } from './grid';
+import { CELLS, DIGITS, ROWS, colOf, inHouse, rowOf, sees } from './grid';
 import { GameState } from './game-state';
 
 interface CellView {
@@ -12,10 +12,13 @@ interface CellView {
   peer: boolean;
   /** In a row, column or box the hint points at. */
   inHouse: boolean;
-  /** Holds a digit the hint says is wrong. */
+  /** Holds a digit the hint says to clear. */
   wrong: boolean;
-  /** Holds the digit that rules out the other cells for a hidden single. */
+  /** Holds a placed digit the hint's reasoning relies on. */
   blocking: boolean;
+  /** Ends a box horizontally or vertically: drawn thicker. */
+  boxRight: boolean;
+  boxBottom: boolean;
   /** The digit the hint places here. */
   placement: number | null;
   notes: Set<number>;
@@ -39,7 +42,7 @@ const KEYS_TO_MOVES: Record<string, number> = {
 export class Board {
   protected readonly state = inject(GameState);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  protected readonly rows = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  protected readonly rows = ROWS;
   protected readonly digits = DIGITS;
 
   /** The cell keyboard focus enters the grid on. */
@@ -50,15 +53,13 @@ export class Board {
     const selected = this.state.selected();
     const conflicts = this.state.conflicts();
     const hint = this.state.hintShown() ? this.state.hint() : null;
-    // Candidate techniques reason on every candidate; singles are found by scanning digits.
-    const notes = hint?.eliminations.length ? hint.candidates : this.state.notes();
-    const blocking = hint?.technique === 'hiddenSingle' ? hint.placement?.digit : undefined;
+    const notes = hint?.candidates.length ? hint.candidates : this.state.notes();
     const at = (list: { cell: number; digit: number }[] | undefined, cell: number) =>
       new Set((list ?? []).filter((c) => c.cell === cell).map((c) => c.digit));
     return CELLS.map((index) => {
       const value = values[index];
       const given = this.state.isGiven(index);
-      const pattern = value === 0 ? at(hint?.pattern, index) : new Set<number>();
+      const pattern = new Set([...at(hint?.pattern, index), ...at(hint?.addNotes, index)]);
       const cellNotes = new Set([...notes[index], ...pattern]);
       return {
         index,
@@ -67,13 +68,11 @@ export class Board {
         conflict: conflicts.has(index),
         selected: selected === index,
         peer: selected !== null && sees(selected, index),
-        inHouse: (hint?.houses ?? []).some(
-          (h) =>
-            h.index ===
-            (h.kind === 'row' ? rowOf(index) : h.kind === 'column' ? colOf(index) : boxOf(index)),
-        ),
-        wrong: hint?.technique === 'wrongDigits' && hint.pattern.some((p) => p.cell === index),
-        blocking: value !== 0 && value === blocking,
+        inHouse: (hint?.houses ?? []).some((h) => inHouse(h, index)),
+        wrong: hint?.clear.includes(index) ?? false,
+        blocking: hint?.because.includes(index) ?? false,
+        boxRight: colOf(index) === 2 || colOf(index) === 5,
+        boxBottom: rowOf(index) === 2 || rowOf(index) === 5,
         placement: hint?.placement?.cell === index ? hint.placement.digit : null,
         notes: cellNotes,
         pattern,
@@ -93,7 +92,7 @@ export class Board {
     if (move !== undefined) {
       const next = cell + move;
       const wraps = Math.abs(move) === 1 && rowOf(next) !== rowOf(cell);
-      if (next >= 0 && next < 81 && !wraps) this.focus(next);
+      if (next >= 0 && next < CELLS.length && !wraps) this.focus(next);
     } else if (/^[1-9]$/.test(event.key)) {
       this.state.selected.set(cell);
       this.state.enter(Number(event.key));

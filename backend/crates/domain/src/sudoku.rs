@@ -8,7 +8,7 @@ mod techniques;
 
 use std::fmt;
 
-pub use generate::{Difficulty, generate, grade};
+pub use generate::{Difficulty, generate};
 pub use hint::{Hint, HintError, hint};
 pub use solve::solution;
 pub use techniques::{Step, Technique, next_step};
@@ -425,6 +425,10 @@ impl Rng {
             items.swap(i, j);
         }
     }
+}
+
+fn cells_of(candidates: &[(Cell, Digit)]) -> Vec<Cell> {
+    candidates.iter().map(|(c, _)| *c).collect()
 }
 
 /// Lists for explanations: "R1C1, R1C5 and R2C3".

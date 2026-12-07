@@ -48,17 +48,17 @@
                 @if (hint.houses.length) {
                   <li><span class="swatch house"></span>Where to look</li>
                 }
-                @if (hint.pattern.length && hint.technique !== 'wrongDigits') {
+                @if (hint.pattern.length) {
                   <li><span class="swatch pattern"></span>The pattern</li>
                 }
-                @if (hint.technique === 'hiddenSingle' && hint.placement) {
-                  <li>
-                    <span class="swatch blocking"></span>The {{ hint.placement.digit }}s that rule
-                    out the other cells
-                  </li>
+                @if (hint.because.length) {
+                  <li><span class="swatch blocking"></span>Digits that rule out the other cells</li>
                 }
-                @if (hint.technique === 'wrongDigits') {
+                @if (hint.clear.length) {
                   <li><span class="swatch wrong"></span>Digit to clear</li>
+                }
+                @if (hint.addNotes.length) {
+                  <li><span class="swatch pattern"></span>Note to put back</li>
                 }
                 @if (hint.eliminations.length) {
                   <li><span class="swatch removed"></span>Candidates to remove</li>
@@ -73,7 +73,9 @@
             } @else {
               <p>Try to find it on the grid before you press <em>Show me</em>.</p>
               <p class="idea">{{ lesson.idea }}</p>
-              <p><strong>How to spot it:</strong> {{ lesson.spot }}</p>
+              @if (lesson.spot) {
+                <p><strong>How to spot it:</strong> {{ lesson.spot }}</p>
+              }
             }
           </mat-card-content>
           <mat-card-actions>

@@ -46,13 +46,17 @@ describe('Play', () => {
 
   function hint(overrides: Partial<Hint>): Hint {
     return {
+      kind: 'step',
       technique: 'hiddenSingle',
       explanation: 'In box 1, 4 fits in only one cell: R1C3.',
       houses: [{ kind: 'box', index: 0 }],
       pattern: [{ cell: 2, digit: 4 }],
+      because: [36],
       placement: { cell: 2, digit: 4 },
       eliminations: [],
-      candidates: PUZZLE.map(() => []),
+      clear: [],
+      addNotes: [],
+      candidates: [],
       ...overrides,
     };
   }
@@ -139,7 +143,7 @@ describe('Play', () => {
     expect(ui.page.textContent).toContain('In box 1, 4 fits in only one cell: R1C3.');
     expect(ui.cell(1).classList).toContain('in-house');
     expect(ui.cell(2).querySelector('.placement')?.textContent).toBe('4');
-    expect(ui.cell(36).classList).toContain('blocking'); // the 4 in row 5 rules out column 1
+    expect(ui.cell(36).classList).toContain('blocking');
 
     ui.button('Apply')?.click();
     await ui.fixture.whenStable();
@@ -157,6 +161,7 @@ describe('Play', () => {
         technique: 'nakedPair',
         placement: null,
         pattern: [],
+        because: [],
         eliminations: [{ cell: 2, digit: 1 }],
         candidates,
       }),
@@ -177,14 +182,17 @@ describe('Play', () => {
     await askHint(
       ui,
       hint({
-        technique: 'wrongDigits',
-        explanation: 'R1C3 holds a digit that isn’t in the solution.',
+        kind: 'mistake',
+        technique: null,
+        explanation: 'R1C3 holds a wrong digit.',
         houses: [],
-        pattern: [{ cell: 2, digit: 1 }],
+        pattern: [],
+        because: [],
         placement: null,
+        clear: [2],
       }),
     );
-    expect(ui.page.querySelector('mat-card-title')?.textContent).toBe('A digit to fix');
+    expect(ui.page.querySelector('mat-card-title')?.textContent).toBe('A mistake to fix');
     expect(ui.cell(2).classList).toContain('wrong');
     ui.button('Apply')?.click();
     await ui.fixture.whenStable();

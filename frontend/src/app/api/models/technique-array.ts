@@ -20,8 +20,5 @@ export const TECHNIQUE: Technique[] = [
   'hiddenQuad',
   'xyWing',
   'swordfish',
-  'jellyfish',
-  'wrongDigits',
-  'wrongNotes',
-  'reveal'
+  'jellyfish'
 ];

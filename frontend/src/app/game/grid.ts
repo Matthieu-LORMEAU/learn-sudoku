@@ -1,12 +1,20 @@
 /** Grid geometry: 81 cells numbered row by row, as the API numbers them. */
 
+import { House } from '../api/models/house';
+
 export const CELLS = Array.from({ length: 81 }, (_, i) => i);
 export const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+export const ROWS = DIGITS.map((d) => d - 1);
 
 export const rowOf = (cell: number): number => Math.floor(cell / 9);
 export const colOf = (cell: number): number => cell % 9;
-export const boxOf = (cell: number): number =>
+const boxOf = (cell: number): number =>
   Math.floor(rowOf(cell) / 3) * 3 + Math.floor(colOf(cell) / 3);
+
+export function inHouse(house: House, cell: number): boolean {
+  const index = { row: rowOf, column: colOf, box: boxOf }[house.kind](cell);
+  return index === house.index;
+}
 
 /** Two different cells sharing a row, a column or a box. */
 export function sees(a: number, b: number): boolean {

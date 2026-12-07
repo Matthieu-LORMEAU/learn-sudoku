@@ -3,7 +3,7 @@
 use thiserror::Error;
 
 use super::{
-    Board, Cell, Digit, Grid, Notes, list,
+    Board, Cell, Digit, Grid, Notes, cells_of, list,
     solve::solution,
     techniques::{Step, next_step},
 };
@@ -24,7 +24,7 @@ impl Hint {
     pub fn explanation(&self) -> String {
         match self {
             Self::WrongDigits(wrong) => {
-                let cells: Vec<Cell> = wrong.iter().map(|(c, _)| *c).collect();
+                let cells = cells_of(wrong);
                 let (verb, pronoun) = if cells.len() == 1 {
                     ("holds", "it")
                 } else {

@@ -16,8 +16,8 @@
           [class.in-house]="cell.inHouse"
           [class.wrong]="cell.wrong"
           [class.blocking]="cell.blocking"
-          [class.box-right]="cell.index % 9 === 2 || cell.index % 9 === 5"
-          [class.box-bottom]="row === 2 || row === 5"
+          [class.box-right]="cell.boxRight"
+          [class.box-bottom]="cell.boxBottom"
           (click)="select(cell.index)"
         >
           <span class="label">{{ cell.label }}</span>

@@ -1,18 +1,21 @@
+import { HintKind } from '../api/models/hint-kind';
 import { Level } from '../api/models/level';
 import { Technique } from '../api/models/technique';
 
-/** What the "Teach me" panel and the techniques guide say about each kind of hint. */
+export const LEVELS: readonly Level[] = ['easy', 'medium', 'hard', 'expert'];
+
+/** What the "Teach me" panel and the techniques guide say about a technique. */
 export interface Lesson {
   name: string;
-  /** The puzzle level that first needs it; none for mistakes and revealed answers. */
-  level: Level | null;
   /** The idea behind it. */
   idea: string;
+  /** The puzzle level that first needs it. */
+  level?: Level;
   /** How to find one on a grid. */
-  spot: string;
+  spot?: string;
 }
 
-export const LESSONS: Record<Technique, Lesson> = {
+export const LESSONS: Record<Technique, Required<Lesson>> = {
   hiddenSingle: {
     name: 'Hidden single',
     level: 'easy',
@@ -97,22 +100,16 @@ export const LESSONS: Record<Technique, Lesson> = {
     idea: 'The same fish with four rows and four columns: four rows whose spots for a digit fit in four columns supply all four columns.',
     spot: 'Pick a digit. Find four rows whose spots for it fit in only four columns. Remove the digit from the rest of those columns.',
   },
-  wrongDigits: {
-    name: 'A digit to fix',
-    level: null,
-    idea: 'Every next step builds on the digits already on the grid, so a wrong digit leads every later step astray.',
-    spot: 'The highlighted cells hold digits that are not in the solution. Clear them.',
-  },
-  wrongNotes: {
-    name: 'A note to put back',
-    level: null,
-    idea: 'Notes must keep every digit that is still possible in a cell. When a needed digit is missing, the techniques stop working.',
-    spot: 'The highlighted cells lost a note they need. Put it back.',
+};
+
+/** Hints that aren't a technique: nothing to look for, so they show right away. */
+export const OTHER_HINTS: Record<Exclude<HintKind, 'step'>, Lesson> = {
+  mistake: {
+    name: 'A mistake to fix',
+    idea: 'Every next step builds on what is on the grid: a wrong digit, or a note missing a digit that is still possible, leads every later step astray.',
   },
   reveal: {
     name: 'A revealed answer',
-    level: null,
     idea: 'No technique in this guide applies here. Real experts use more advanced chains at this point; here, one answer gets you moving again.',
-    spot: 'The highlighted cell shows its answer.',
   },
 };

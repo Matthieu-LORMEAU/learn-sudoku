@@ -3,6 +3,7 @@
 
 export type { CellDigit } from './models/cell-digit';
 export type { Hint } from './models/hint';
+export type { HintKind } from './models/hint-kind';
 export type { HintRequest } from './models/hint-request';
 export type { House } from './models/house';
 export type { HouseKind } from './models/house-kind';

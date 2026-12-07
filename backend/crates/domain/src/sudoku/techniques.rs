@@ -1,7 +1,7 @@
 //! The techniques a person uses to solve a sudoku, from the easiest. Each finder returns the
 //! first instance it sees as a `Step`: what to look at, what it allows, and why in words.
 
-use super::{Board, Cell, Digit, Digits, House, HouseKind, list};
+use super::{Board, Cell, Digit, Digits, House, HouseKind, cells_of, list};
 
 /// In the order hints try them: the easiest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -40,6 +40,11 @@ impl Technique {
         Self::Jellyfish,
     ];
 
+    /// Singles are found by scanning placed digits; the others reason on every candidate.
+    pub fn uses_candidates(self) -> bool {
+        !matches!(self, Self::HiddenSingle | Self::NakedSingle)
+    }
+
     fn find(self, board: &Board) -> Option<Step> {
         match self {
             Self::HiddenSingle => hidden_single(board),
@@ -68,6 +73,8 @@ pub struct Step {
     pub houses: Vec<House>,
     /// The candidates that form the pattern.
     pub pattern: Vec<(Cell, Digit)>,
+    /// Placed digits the reasoning relies on (what rules out the other cells of a single).
+    pub because: Vec<Cell>,
     pub placement: Option<(Cell, Digit)>,
     pub eliminations: Vec<(Cell, Digit)>,
     pub explanation: String,
@@ -107,10 +114,18 @@ fn hidden_single(board: &Board) -> Option<Step> {
                      was ruled out). So {cell} must be {digit}."
                 )
             };
+            let mut because: Vec<Cell> = house
+                .cells()
+                .filter(|c| *c != cell && board.grid.get(*c).is_none())
+                .filter_map(|c| seen_holding(board, c, digit))
+                .collect();
+            because.sort();
+            because.dedup();
             Some(Step {
                 technique: Technique::HiddenSingle,
                 houses: vec![house],
                 pattern: vec![(cell, digit)],
+                because,
                 placement: Some((cell, digit)),
                 eliminations: vec![],
                 explanation,
@@ -126,6 +141,10 @@ fn naked_single(board: &Board) -> Option<Step> {
             technique: Technique::NakedSingle,
             houses: cell.houses().to_vec(),
             pattern: vec![(cell, digit)],
+            because: Digit::all()
+                .filter(|d| *d != digit)
+                .filter_map(|d| seen_holding(board, cell, d))
+                .collect(),
             placement: Some((cell, digit)),
             eliminations: vec![],
             explanation: format!(
@@ -138,69 +157,39 @@ fn naked_single(board: &Board) -> Option<Step> {
 
 /// A digit confined to one line inside a box leaves the rest of that line.
 fn pointing(board: &Board) -> Option<Step> {
-    let boxes = (0..9).map(|i| House::new(HouseKind::Box, i));
-    locked(board, boxes, |first| {
-        let [row, col, _] = first.houses();
-        [row, col]
-    })
-    .map(|(house, line, digit, places, eliminations)| Step {
-        technique: Technique::PointingCandidates,
-        houses: vec![house, line],
-        pattern: places.iter().map(|c| (*c, digit)).collect(),
-        placement: None,
-        explanation: format!(
-            "In {house}, {digit} can only go in {}, which all lie in {line}. Whichever of them \
-             holds the {digit}, {line} gets its {digit} inside {house}. So no other cell of \
-             {line} can be {digit}: remove it from {}.",
-            list(&places),
-            list(&cells_of(&eliminations)),
-        ),
-        eliminations,
-    })
+    let boxes = House::all().filter(|h| h.kind == HouseKind::Box);
+    locked(board, boxes, Technique::PointingCandidates)
 }
 
 /// A digit confined to one box inside a line leaves the rest of that box.
 fn box_line(board: &Board) -> Option<Step> {
     let lines = House::all().filter(|h| h.kind != HouseKind::Box);
-    locked(board, lines, |first| {
-        let [_, _, b] = first.houses();
-        [b, b]
-    })
-    .map(|(line, house, digit, places, eliminations)| Step {
-        technique: Technique::BoxLineReduction,
-        houses: vec![line, house],
-        pattern: places.iter().map(|c| (*c, digit)).collect(),
-        placement: None,
-        explanation: format!(
-            "In {line}, {digit} can only go in {}, which all lie in {house}. Whichever of them \
-             holds the {digit}, {house} gets its {digit} on {line}. So no other cell of \
-             {house} can be {digit}: remove it from {}.",
-            list(&places),
-            list(&cells_of(&eliminations)),
-        ),
-        eliminations,
-    })
+    locked(board, lines, Technique::BoxLineReduction)
 }
 
-type Locked = (House, House, Digit, Vec<Cell>, Vec<(Cell, Digit)>);
-
-/// A digit whose places in `house` all lie in one `other` house: it can't be elsewhere there.
+/// A digit whose places in `house` all lie in one other house can't be elsewhere in that one.
 fn locked(
     board: &Board,
     houses: impl Iterator<Item = House>,
-    others: impl Fn(Cell) -> [House; 2],
-) -> Option<Locked> {
+    technique: Technique,
+) -> Option<Step> {
     for house in houses {
         for digit in Digit::all() {
             let places = board.places(house, digit);
-            let Some(&first) = places.first() else {
-                continue;
-            };
             if places.len() < 2 {
                 continue;
             }
-            for other in others(first) {
-                if other == house || !places.iter().all(|c| other.contains(*c)) {
+            let Some(first) = places.first() else {
+                continue;
+            };
+            // A box locks into a row or column, a row or column into a box.
+            let is_box = |h: &House| h.kind == HouseKind::Box;
+            for other in first
+                .houses()
+                .into_iter()
+                .filter(|h| is_box(h) != is_box(&house))
+            {
+                if !places.iter().all(|c| other.contains(*c)) {
                     continue;
                 }
                 let eliminations: Vec<(Cell, Digit)> = board
@@ -209,9 +198,24 @@ fn locked(
                     .filter(|c| !house.contains(*c))
                     .map(|c| (c, digit))
                     .collect();
-                if !eliminations.is_empty() {
-                    return Some((house, other, digit, places, eliminations));
+                if eliminations.is_empty() {
+                    continue;
                 }
+                let (places_list, removed) = (list(&places), list(&cells_of(&eliminations)));
+                return Some(Step {
+                    technique,
+                    houses: vec![house, other],
+                    pattern: places.iter().map(|c| (*c, digit)).collect(),
+                    because: vec![],
+                    placement: None,
+                    explanation: format!(
+                        "In {house}, {digit} can only go in {places_list}, which all lie in \
+                         {other}. Whichever of them holds the {digit}, {other} gets its {digit} \
+                         from {house}. So no other cell of {other} can be {digit}: remove it \
+                         from {removed}."
+                    ),
+                    eliminations,
+                });
             }
         }
     }
@@ -261,6 +265,7 @@ fn naked_subset(board: &Board, n: usize, technique: Technique) -> Option<Step> {
                     .flat_map(|c| board.candidates(*c).iter().map(|d| (*c, d)))
                     .collect(),
                 placement: None,
+                because: vec![],
                 explanation: format!(
                     "Between them, {} only have the candidates {}. These {n} cells must take \
                      these {n} digits, so no other cell of {} can hold them: remove {}.",
@@ -315,6 +320,7 @@ fn hidden_subset(board: &Board, n: usize, technique: Technique) -> Option<Step> 
                     })
                     .collect(),
                 placement: None,
+                because: vec![],
                 explanation: format!(
                     "In {house}, the digits {} only fit in {}. These {n} cells must hold these \
                      {n} digits, so they can't hold anything else: remove {}.",
@@ -347,10 +353,8 @@ fn fish(board: &Board, n: usize, technique: Technique) -> Option<Step> {
                 let places: Vec<Cell> = subset.iter().flat_map(|(_, p)| p.clone()).collect();
                 let mut covers: Vec<House> = places
                     .iter()
-                    .map(|c| match cover {
-                        HouseKind::Row => House::new(cover, c.row()),
-                        _ => House::new(cover, c.col()),
-                    })
+                    .flat_map(|c| c.houses())
+                    .filter(|h| h.kind == cover)
                     .collect();
                 covers.sort_by_key(|h| h.index);
                 covers.dedup();
@@ -375,6 +379,7 @@ fn fish(board: &Board, n: usize, technique: Technique) -> Option<Step> {
                     technique,
                     pattern: places.iter().map(|c| (*c, digit)).collect(),
                     placement: None,
+                    because: vec![],
                     explanation: format!(
                         "In {}, {digit} can only go in {} ({}). Each of these {n} {bases_name} \
                          needs a {digit}, and no two can share a column or row, so these {n} \
@@ -434,6 +439,7 @@ fn xy_wing(board: &Board) -> Option<Step> {
                         .flat_map(|c| board.candidates(*c).iter().map(|d| (*c, d)))
                         .collect(),
                     placement: None,
+                    because: vec![],
                     explanation: format!(
                         "The pivot {pivot} can only be {x} or {y}. It sees {a} ({x} or {z}) and \
                          {b} ({y} or {z}). If {pivot} is {x}, {a} must be {z}; if it is {y}, {b} \
@@ -449,8 +455,9 @@ fn xy_wing(board: &Board) -> Option<Step> {
     None
 }
 
-fn cells_of(candidates: &[(Cell, Digit)]) -> Vec<Cell> {
-    candidates.iter().map(|(c, _)| *c).collect()
+/// A placed cell that sees `cell` and holds `digit`.
+fn seen_holding(board: &Board, cell: Cell, digit: Digit) -> Option<Cell> {
+    Cell::all().find(|p| p.sees(cell) && board.grid.get(*p) == Some(digit))
 }
 
 /// "3 from R1C1 and R1C2, and 8 from R1C2".
@@ -542,6 +549,20 @@ mod tests {
         assert_eq!(step.technique, Technique::HiddenSingle);
         assert_eq!(step.placement, Some((cell(2, 2), digit(4))));
         assert!(step.explanation.contains("box 1"));
+    }
+
+    #[test]
+    fn a_single_shows_the_placed_digits_that_rule_out_the_other_cells() {
+        let mut board = Board::new(Grid::empty());
+        board.place(cell(1, 5), digit(4));
+        board.place(cell(2, 7), digit(4));
+        board.place(cell(4, 1), digit(4));
+        board.place(cell(7, 2), digit(4));
+        let step = next_step(&board).unwrap();
+        assert_eq!(step.placement, Some((cell(3, 3), digit(4))));
+        let mut expected = vec![cell(1, 5), cell(2, 7), cell(4, 1), cell(7, 2)];
+        expected.sort();
+        assert_eq!(step.because, expected);
     }
 
     #[test]
