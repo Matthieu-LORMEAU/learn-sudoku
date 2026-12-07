@@ -1,19 +1,36 @@
 <h2>Solving techniques</h2>
 <p class="intro">
   Every puzzle here can be solved with logic alone, using the techniques below: a puzzle's level is
-  the hardest one it needs. Stuck in a game? <a routerLink="/">Teach me</a> finds the easiest
-  technique that works on your grid and shows it to you.
+  the hardest one it needs. Open a technique to try it on a real position. Stuck in a game?
+  <a routerLink="/">Teach me</a> finds the easiest technique that works on your grid.
 </p>
 
 @for (group of levels; track group.level) {
   <section>
     <h3>{{ group.level | titlecase }}</h3>
-    @for (lesson of group.lessons; track lesson.name) {
-      <article>
-        <h4>{{ lesson.name }}</h4>
-        <p>{{ lesson.idea }}</p>
-        <p><strong>How to spot it:</strong> {{ lesson.spot }}</p>
-      </article>
-    }
+    <mat-accordion multi>
+      @for (technique of group.techniques; track technique.id) {
+        <mat-expansion-panel [id]="technique.id" [expanded]="technique.id === open">
+          <mat-expansion-panel-header>
+            <mat-panel-title>{{ technique.lesson.name }}</mat-panel-title>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent>
+            <p>{{ technique.lesson.idea }}</p>
+            <p><strong>How to spot it:</strong> {{ technique.lesson.spot }}</p>
+            @if (technique.examples.length) {
+              <app-technique-example
+                [examples]="technique.examples"
+                [name]="technique.lesson.name"
+              />
+            } @else {
+              <p class="rare">
+                No example yet: this technique is so rare that none of 1,600 generated puzzles
+                needed it.
+              </p>
+            }
+          </ng-template>
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
   </section>
 }

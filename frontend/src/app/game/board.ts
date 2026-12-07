@@ -1,6 +1,6 @@
-import { Component, ElementRef, computed, inject } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, model, output } from '@angular/core';
+import { Hint } from '../api/models/hint';
 import { CELLS, DIGITS, ROWS, colOf, inHouse, rowOf, sees } from './grid';
-import { GameState } from './game-state';
 
 interface CellView {
   index: number;
@@ -34,31 +34,42 @@ const KEYS_TO_MOVES: Record<string, number> = {
   ArrowRight: 1,
 };
 
+/** Draws a grid and, if given, a hint on it. Arrow keys move the selection; other keys go to
+ * the parent through `cellKey`. */
 @Component({
   selector: 'app-board',
   templateUrl: './board.html',
   styleUrl: './board.css',
 })
 export class Board {
-  protected readonly state = inject(GameState);
+  readonly values = input.required<number[]>();
+  readonly givens = input.required<number[]>();
+  readonly notes = input<number[][]>(CELLS.map(() => []));
+  readonly conflicts = input<Set<number>>(new Set());
+  /** The hint to draw: its houses, pattern, candidates and moves. */
+  readonly hint = input<Hint | null>(null);
+  readonly selected = model<number | null>(null);
+  readonly cellKey = output<KeyboardEvent>();
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly rows = ROWS;
   protected readonly digits = DIGITS;
 
   /** The cell keyboard focus enters the grid on. */
-  protected readonly focusCell = computed(() => this.state.selected() ?? 0);
+  protected readonly focusCell = computed(() => this.selected() ?? 0);
 
   protected readonly cells = computed<CellView[]>(() => {
-    const values = this.state.values();
-    const selected = this.state.selected();
-    const conflicts = this.state.conflicts();
-    const hint = this.state.hintShown() ? this.state.hint() : null;
-    const notes = hint?.candidates.length ? hint.candidates : this.state.notes();
+    const values = this.values();
+    const givens = this.givens();
+    const selected = this.selected();
+    const conflicts = this.conflicts();
+    const hint = this.hint();
+    const notes = hint?.candidates.length ? hint.candidates : this.notes();
     const at = (list: { cell: number; digit: number }[] | undefined, cell: number) =>
       new Set((list ?? []).filter((c) => c.cell === cell).map((c) => c.digit));
     return CELLS.map((index) => {
       const value = values[index];
-      const given = this.state.isGiven(index);
+      const given = givens[index] !== 0;
       const pattern = new Set([...at(hint?.pattern, index), ...at(hint?.addNotes, index)]);
       const cellNotes = new Set([...notes[index], ...pattern]);
       return {
@@ -83,31 +94,25 @@ export class Board {
   });
 
   protected select(cell: number): void {
-    this.state.selected.set(cell);
+    this.selected.set(cell);
   }
 
   protected onKey(event: KeyboardEvent): void {
-    const cell = this.state.selected() ?? 0;
+    const cell = this.selected() ?? 0;
     const move = KEYS_TO_MOVES[event.key];
-    if (move !== undefined) {
-      const next = cell + move;
-      const wraps = Math.abs(move) === 1 && rowOf(next) !== rowOf(cell);
-      if (next >= 0 && next < CELLS.length && !wraps) this.focus(next);
-    } else if (/^[1-9]$/.test(event.key)) {
-      this.state.selected.set(cell);
-      this.state.enter(Number(event.key));
-    } else if (['Backspace', 'Delete', '0'].includes(event.key)) {
-      this.state.erase();
-    } else if (event.key.toLowerCase() === 'n') {
-      this.state.notesMode.update((on) => !on);
-    } else {
+    if (move === undefined) {
+      this.selected.set(cell);
+      this.cellKey.emit(event);
       return;
     }
+    const next = cell + move;
+    const wraps = Math.abs(move) === 1 && rowOf(next) !== rowOf(cell);
+    if (next >= 0 && next < CELLS.length && !wraps) this.focus(next);
     event.preventDefault();
   }
 
   private focus(cell: number): void {
-    this.state.selected.set(cell);
+    this.selected.set(cell);
     this.host.nativeElement.querySelector<HTMLElement>(`[data-cell="${cell}"]`)?.focus();
   }
 

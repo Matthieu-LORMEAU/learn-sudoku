@@ -1,0 +1,36 @@
+<div class="example">
+  <app-board [values]="values()" [givens]="example().givens" [notes]="notes()" [hint]="hint()" />
+  <div class="steps" aria-live="polite">
+    @switch (stage()) {
+      @case ('find') {
+        <p class="step">1. Find it</p>
+        <p>
+          This position comes from a real puzzle. Can you find the {{ name().toLowerCase() }}? Look
+          for it, then check with <em>Show me</em>.
+        </p>
+        <button matButton="filled" type="button" (click)="show()">Show me</button>
+      }
+      @case ('show') {
+        <p class="step">2. See why it works</p>
+        <p>{{ example().hint.explanation }}</p>
+        <app-hint-legend [hint]="example().hint" />
+        <button matButton="filled" type="button" (click)="apply()">Apply</button>
+      }
+      @case ('applied') {
+        <p class="step">3. Applied</p>
+        <p>
+          @if (example().hint.placement; as placed) {
+            The {{ placed.digit }} is placed.
+          } @else {
+            {{ example().hint.eliminations.length }} candidates are gone.
+          }
+          Each step like this narrows the grid down until every cell has one answer.
+        </p>
+        <button matButton="tonal" type="button" (click)="restart()">Start over</button>
+      }
+    }
+    @if (examples().length > 1) {
+      <button matButton type="button" (click)="next()">Another example</button>
+    }
+  </div>
+</div>

@@ -23,6 +23,7 @@ use utoipa::OpenApi;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
 pub use error::{ApiError, ApiJson, ApiPath, ApiQuery, Problem};
+pub use sudoku::Hint;
 
 #[derive(Clone)]
 pub struct AppState {

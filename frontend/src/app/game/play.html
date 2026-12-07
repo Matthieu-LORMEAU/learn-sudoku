@@ -25,7 +25,15 @@
 }
 
 <div class="layout">
-  <app-board />
+  <app-board
+    [values]="state.values()"
+    [givens]="state.givens()"
+    [notes]="state.notes()"
+    [conflicts]="state.conflicts()"
+    [hint]="state.hintShown() ? state.hint() : null"
+    [(selected)]="state.selected"
+    (cellKey)="onKey($event)"
+  />
 
   <div class="side">
     @if (state.solved()) {
@@ -44,29 +52,7 @@
           <mat-card-content>
             @if (state.hintShown()) {
               <p class="explanation">{{ hint.explanation }}</p>
-              <ul class="legend">
-                @if (hint.houses.length) {
-                  <li><span class="swatch house"></span>Where to look</li>
-                }
-                @if (hint.pattern.length) {
-                  <li><span class="swatch pattern"></span>The pattern</li>
-                }
-                @if (hint.because.length) {
-                  <li><span class="swatch blocking"></span>Digits that rule out the other cells</li>
-                }
-                @if (hint.clear.length) {
-                  <li><span class="swatch wrong"></span>Digit to clear</li>
-                }
-                @if (hint.addNotes.length) {
-                  <li><span class="swatch pattern"></span>Note to put back</li>
-                }
-                @if (hint.eliminations.length) {
-                  <li><span class="swatch removed"></span>Candidates to remove</li>
-                }
-                @if (hint.placement) {
-                  <li><span class="swatch pattern"></span>Digit to place</li>
-                }
-              </ul>
+              <app-hint-legend [hint]="hint" />
               @if (lesson.level) {
                 <p class="idea">{{ lesson.idea }}</p>
               }
@@ -86,7 +72,9 @@
             }
             <button matButton type="button" (click)="state.closeHint()">Close</button>
             @if (lesson.level) {
-              <a matButton routerLink="/techniques">All techniques</a>
+              <a matButton routerLink="/techniques" [fragment]="hint.technique ?? undefined"
+                >More on this technique</a
+              >
             }
           </mat-card-actions>
         </mat-card>

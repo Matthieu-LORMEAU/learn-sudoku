@@ -44,10 +44,12 @@ test("a hard puzzle can be started", async ({ page }) => {
   });
 });
 
-test("the techniques guide lists every technique", async ({ page }) => {
+test("the techniques guide walks through a real example", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Techniques" }).click();
   await expect(page.getByRole("heading", { name: "Solving techniques" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 4 })).toHaveCount(14);
+  await page.getByRole("button", { name: "Pointing pair / triple" }).click();
+  await page.getByRole("button", { name: "Show me" }).click();
+  await expect(page.getByText("See why it works")).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
