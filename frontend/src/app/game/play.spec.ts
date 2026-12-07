@@ -28,11 +28,12 @@ describe('Play', () => {
 
   async function render(cells = PUZZLE) {
     const fixture = TestBed.createComponent(Play);
+    await fixture.whenStable();
     backend
       .expectOne((r) => r.url === '/api/puzzles' && r.params.get('difficulty') === 'easy')
       .flush({ difficulty: 'easy', cells });
-    await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => expect(page.querySelector('[data-cell] .value')).not.toBeNull());
     const cell = (index: number) =>
       page.querySelector(`[data-cell="${index}"]`) as HTMLButtonElement;
     const button = (name: string) =>
@@ -196,6 +197,10 @@ describe('Play', () => {
 
     expect(ui.page.querySelector('mat-card-title')?.textContent).toBe('Hidden single');
     expect(ui.page.textContent).toContain('How to spot it');
+    const more = [...ui.page.querySelectorAll('mat-card a')].find((a) =>
+      a.textContent?.includes('More on this technique'),
+    );
+    expect(more?.getAttribute('href')).toBe('/techniques/hidden-single');
     expect(ui.cell(1).classList).not.toContain('in-house');
 
     ui.button('Show me')?.click();

@@ -1,0 +1,11 @@
+<a class="back" [routerLink]="i18n.link('/techniques')">← {{ t().techniques.all }}</a>
+<h2>{{ lesson().name }}</h2>
+<p>{{ lesson().idea }}</p>
+<p>
+  <strong>{{ t().techniques.howToSpot }}</strong> {{ lesson().spot }}
+</p>
+@if (examples().length) {
+  <app-technique-example [examples]="examples()" [name]="lesson().name" />
+} @else {
+  <p class="rare">{{ t().techniques.rare }}</p>
+}

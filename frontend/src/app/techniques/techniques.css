@@ -17,12 +17,25 @@ h3 {
   color: var(--mat-sys-primary);
 }
 
-mat-expansion-panel p {
-  margin: 4px 0 8px;
+ul {
+  padding: 0;
+  list-style: none;
 }
 
-.intro,
-.rare {
+li {
+  margin-bottom: 16px;
+}
+
+li a {
+  font: var(--mat-sys-title-medium);
+  color: var(--mat-sys-primary);
+}
+
+li p {
+  margin: 4px 0 0;
+}
+
+.intro {
   color: var(--mat-sys-on-surface-variant);
 }
 

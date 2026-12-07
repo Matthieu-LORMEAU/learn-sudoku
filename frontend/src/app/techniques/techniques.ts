@@ -1,47 +1,26 @@
 import { Component, inject } from '@angular/core';
 import {
-  MatAccordion,
   MatExpansionPanel,
-  MatExpansionPanelContent,
   MatExpansionPanelHeader,
   MatExpansionPanelTitle,
 } from '@angular/material/expansion';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Technique } from '../api/models/technique';
-import { EXAMPLES } from './examples';
+import { RouterLink } from '@angular/router';
 import { I18n } from '../i18n/i18n';
-import { LEVELS, TECHNIQUE_LEVELS } from './lessons';
-import { TechniqueExample } from './technique-example';
+import { LEVELS, TECHNIQUE_LEVELS, TECHNIQUES, techniquePath } from './lessons';
 
-const TECHNIQUES = Object.keys(TECHNIQUE_LEVELS).filter(isTechnique);
-
-function isTechnique(id: string): id is Technique {
-  return id in TECHNIQUE_LEVELS;
-}
-
+/** Every technique by level, each with the idea behind it and a link to its page. */
 @Component({
   selector: 'app-techniques',
-  imports: [
-    MatAccordion,
-    MatExpansionPanel,
-    MatExpansionPanelContent,
-    MatExpansionPanelHeader,
-    MatExpansionPanelTitle,
-    RouterLink,
-    TechniqueExample,
-  ],
+  imports: [MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, RouterLink],
   templateUrl: './techniques.html',
   styleUrl: './techniques.css',
 })
 export class Techniques {
-  /** The technique a link points at (`/techniques#xWing`) starts open. */
-  protected readonly open = inject(ActivatedRoute).snapshot.fragment;
-  protected readonly t = inject(I18n).t;
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   protected readonly levels = LEVELS.map((level) => ({
     level,
-    techniques: TECHNIQUES.filter((id) => TECHNIQUE_LEVELS[id] === level).map((id) => ({
-      id,
-      examples: EXAMPLES[id] ?? [],
-    })),
+    techniques: TECHNIQUES.filter((id) => TECHNIQUE_LEVELS[id] === level),
   }));
+  protected readonly techniquePath = techniquePath;
 }

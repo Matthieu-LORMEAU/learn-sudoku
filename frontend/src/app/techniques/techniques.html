@@ -1,7 +1,7 @@
 <h2>{{ t().techniques.title }}</h2>
 <p class="intro">
   {{ t().techniques.introBefore }}
-  <a routerLink="/">{{ t().techniques.teachMe }}</a>
+  <a [routerLink]="i18n.link('/')">{{ t().techniques.teachMe }}</a>
   {{ t().techniques.introAfter }}
 </p>
 
@@ -22,28 +22,15 @@
 @for (group of levels; track group.level) {
   <section>
     <h3>{{ t().levels[group.level] }}</h3>
-    <mat-accordion multi>
-      @for (technique of group.techniques; track technique.id) {
-        <mat-expansion-panel [id]="technique.id" [expanded]="technique.id === open">
-          <mat-expansion-panel-header>
-            <mat-panel-title>{{ t().lessons[technique.id].name }}</mat-panel-title>
-          </mat-expansion-panel-header>
-          <ng-template matExpansionPanelContent>
-            <p>{{ t().lessons[technique.id].idea }}</p>
-            <p>
-              <strong>{{ t().techniques.howToSpot }}</strong> {{ t().lessons[technique.id].spot }}
-            </p>
-            @if (technique.examples.length) {
-              <app-technique-example
-                [examples]="technique.examples"
-                [name]="t().lessons[technique.id].name"
-              />
-            } @else {
-              <p class="rare">{{ t().techniques.rare }}</p>
-            }
-          </ng-template>
-        </mat-expansion-panel>
+    <ul>
+      @for (technique of group.techniques; track technique) {
+        <li>
+          <a [routerLink]="i18n.link(techniquePath(technique))">{{
+            t().lessons[technique].name
+          }}</a>
+          <p>{{ t().lessons[technique].idea }}</p>
+        </li>
       }
-    </mat-accordion>
+    </ul>
   </section>
 }

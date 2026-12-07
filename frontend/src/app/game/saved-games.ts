@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { Level } from '../api/models/level';
 
 /** A game kept in the browser, to resume later. */
@@ -20,7 +21,7 @@ const MAX_GAMES = 30;
 /** The games in this browser's local storage, most recently played first. */
 @Injectable({ providedIn: 'root' })
 export class SavedGames {
-  readonly games = signal<SavedGame[]>(read());
+  readonly games = signal<SavedGame[]>(isPlatformBrowser(inject(PLATFORM_ID)) ? read() : []);
 
   save(game: SavedGame): void {
     this.games.update((games) =>
