@@ -6,11 +6,14 @@
 
 h2 {
   font: var(--mat-sys-headline-small);
+  font-family: var(--cozy-serif);
+  font-weight: 700;
 }
 
 h3 {
   font: var(--mat-sys-title-large);
   margin-top: 32px;
+  font-family: var(--cozy-serif);
   color: var(--mat-sys-primary);
 }
 

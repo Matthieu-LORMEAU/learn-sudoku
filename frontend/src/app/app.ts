@@ -11,6 +11,6 @@ import { Errors } from './errors';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = 'Sudoku';
+  protected readonly title = 'Learn Sudoku';
   protected readonly errors = inject(Errors);
 }

@@ -1,6 +1,6 @@
 :host {
   display: block;
-  width: min(100%, 32rem);
+  width: min(100%, 36rem);
 }
 
 .board {
@@ -8,9 +8,13 @@
   display: grid;
   grid-template-rows: repeat(9, 1fr);
   aspect-ratio: 1;
-  border: 2px solid var(--mat-sys-on-surface);
-  border-radius: 4px;
+  /* A wooden frame around the grid. */
+  border: 6px solid var(--wood-light);
+  border-radius: 12px;
   overflow: hidden;
+  box-shadow:
+    0 0 0 2px var(--wood),
+    0 8px 24px rgb(60 30 10 / 22%);
 }
 
 .row {
@@ -37,9 +41,10 @@
   border: 0;
   border-right: 1px solid var(--mat-sys-outline-variant);
   border-bottom: 1px solid var(--mat-sys-outline-variant);
-  background: var(--mat-sys-surface);
+  background: var(--cream);
   color: var(--mat-sys-primary);
   font: inherit;
+  font-family: var(--cozy-serif);
   font-size: 6.4cqi;
   cursor: pointer;
 }
@@ -53,15 +58,15 @@
 }
 
 .cell.box-right {
-  border-right: 2px solid var(--mat-sys-on-surface);
+  border-right: 2px solid var(--wood);
 }
 
 .cell.box-bottom {
-  border-bottom: 2px solid var(--mat-sys-on-surface);
+  border-bottom: 2px solid var(--wood);
 }
 
 .cell.given {
-  color: var(--mat-sys-on-surface);
+  color: var(--wood);
   font-weight: 700;
 }
 
@@ -115,6 +120,7 @@
   place-items: center;
   width: 100%;
   height: 100%;
+  font-family: system-ui;
   font-size: 2.6cqi;
   line-height: 1;
   color: var(--mat-sys-on-surface-variant);

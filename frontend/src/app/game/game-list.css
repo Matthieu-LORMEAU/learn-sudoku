@@ -4,6 +4,8 @@
 
 .title {
   font: var(--mat-sys-title-medium);
+  font-family: var(--cozy-serif);
+  font-weight: 700;
   margin: 0 0 8px;
 }
 

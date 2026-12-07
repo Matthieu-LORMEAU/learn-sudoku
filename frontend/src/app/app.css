@@ -1,13 +1,27 @@
 mat-toolbar {
+  --mat-toolbar-container-background-color: var(--wood);
+  --mat-toolbar-container-text-color: var(--cream);
+  --mat-button-text-label-text-color: var(--cream);
   gap: 16px;
+  box-shadow: 0 2px 8px rgb(60 30 10 / 25%);
   flex-wrap: wrap;
   height: auto;
   min-height: 64px;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
 h1 {
   margin: 0;
   font: var(--mat-sys-title-large);
+  font-family: var(--cozy-serif);
+  font-weight: 700;
 }
 
 nav {
@@ -16,7 +30,7 @@ nav {
 }
 
 .active {
-  background: var(--mat-sys-secondary-container);
+  background: rgb(255 248 238 / 18%);
 }
 
 main {

@@ -31,6 +31,8 @@
 
 h2 {
   font: var(--mat-sys-title-large);
+  font-family: var(--cozy-serif);
+  font-weight: 700;
   margin: 16px 0 12px;
 }
 
@@ -47,7 +49,7 @@ h2 {
 }
 
 app-board {
-  flex: 0 1 32rem;
+  flex: 0 1 36rem;
 }
 
 .side {

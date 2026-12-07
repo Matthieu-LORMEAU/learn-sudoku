@@ -14,7 +14,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('header h1')?.textContent?.trim()).toBe('Sudoku');
+    expect(compiled.querySelector('header h1')?.textContent?.trim()).toBe('Learn Sudoku');
     const links = [...compiled.querySelectorAll('nav a')].map((a) => a.textContent?.trim());
     expect(links).toEqual(['Play', 'Techniques']);
   });
