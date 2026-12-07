@@ -1,0 +1,43 @@
+<div class="board" role="grid" aria-label="Sudoku grid" tabindex="-1" (keydown)="onKey($event)">
+  @for (row of rows; track row) {
+    <div class="row" role="row">
+      @for (cell of cells().slice(row * 9, row * 9 + 9); track cell.index) {
+        <button
+          type="button"
+          role="gridcell"
+          class="cell"
+          [attr.data-cell]="cell.index"
+          [attr.aria-selected]="cell.selected"
+          [tabindex]="cell.index === focusCell() ? 0 : -1"
+          [class.given]="cell.given"
+          [class.conflict]="cell.conflict"
+          [class.selected]="cell.selected"
+          [class.peer]="cell.peer"
+          [class.in-house]="cell.inHouse"
+          [class.wrong]="cell.wrong"
+          [class.blocking]="cell.blocking"
+          [class.box-right]="cell.index % 9 === 2 || cell.index % 9 === 5"
+          [class.box-bottom]="row === 2 || row === 5"
+          (click)="select(cell.index)"
+        >
+          <span class="label">{{ cell.label }}</span>
+          @if (cell.value) {
+            <span class="value" aria-hidden="true">{{ cell.value }}</span>
+          } @else if (cell.placement) {
+            <span class="value placement" aria-hidden="true">{{ cell.placement }}</span>
+          } @else if (cell.notes.size) {
+            <span class="notes" aria-hidden="true">
+              @for (digit of digits; track digit) {
+                <span
+                  [class.pattern]="cell.pattern.has(digit)"
+                  [class.removed]="cell.removed.has(digit)"
+                  >{{ cell.notes.has(digit) ? digit : '' }}</span
+                >
+              }
+            </span>
+          }
+        </button>
+      }
+    </div>
+  }
+</div>

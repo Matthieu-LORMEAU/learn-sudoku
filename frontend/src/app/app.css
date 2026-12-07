@@ -1,0 +1,31 @@
+mat-toolbar {
+  gap: 16px;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 64px;
+}
+
+h1 {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+}
+
+nav {
+  display: flex;
+  gap: 4px;
+}
+
+.active {
+  background: var(--mat-sys-secondary-container);
+}
+
+main {
+  padding: 16px;
+}
+
+[role='alert'] {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}

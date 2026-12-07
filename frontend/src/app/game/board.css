@@ -1,0 +1,141 @@
+:host {
+  display: block;
+  width: min(100%, 32rem);
+}
+
+.board {
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: repeat(9, 1fr);
+  aspect-ratio: 1;
+  border: 2px solid var(--mat-sys-on-surface);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+}
+
+/* The cell's name for screen readers; the digits shown are hidden from them. */
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-primary);
+  font: inherit;
+  font-size: 6.4cqi;
+  cursor: pointer;
+}
+
+.cell:nth-child(9) {
+  border-right: 0;
+}
+
+.row:last-child .cell {
+  border-bottom: 0;
+}
+
+.cell.box-right {
+  border-right: 2px solid var(--mat-sys-on-surface);
+}
+
+.cell.box-bottom {
+  border-bottom: 2px solid var(--mat-sys-on-surface);
+}
+
+.cell.given {
+  color: var(--mat-sys-on-surface);
+  font-weight: 700;
+}
+
+.cell.peer {
+  background: var(--mat-sys-surface-container-high);
+}
+
+.cell.in-house {
+  background: var(--mat-sys-secondary-container);
+}
+
+.cell.selected {
+  background: var(--mat-sys-primary-container);
+}
+
+.cell.wrong {
+  background: var(--mat-sys-error-container);
+}
+
+.cell.blocking .value {
+  color: var(--mat-sys-tertiary);
+  outline: 2px solid var(--mat-sys-tertiary);
+  border-radius: 50%;
+  width: 1.4em;
+  line-height: 1.4em;
+  text-align: center;
+}
+
+.cell.conflict {
+  color: var(--mat-sys-error);
+}
+
+.cell:focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
+  outline-offset: -3px;
+}
+
+.placement {
+  color: var(--mat-sys-on-tertiary);
+  background: var(--mat-sys-tertiary);
+  border-radius: 50%;
+  width: 1.4em;
+  line-height: 1.4em;
+  text-align: center;
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 2.6cqi;
+  line-height: 1;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.notes .pattern {
+  color: var(--mat-sys-on-tertiary);
+  background: var(--mat-sys-tertiary);
+  border-radius: 50%;
+  width: 1.5em;
+  line-height: 1.5em;
+  text-align: center;
+  font-weight: 700;
+}
+
+.notes .removed {
+  color: var(--mat-sys-on-error);
+  background: var(--mat-sys-error);
+  border-radius: 50%;
+  width: 1.5em;
+  line-height: 1.5em;
+  text-align: center;
+  text-decoration: line-through;
+}

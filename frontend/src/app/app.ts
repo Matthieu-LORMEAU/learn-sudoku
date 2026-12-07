@@ -1,15 +1,16 @@
 import { Component, inject } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { MatToolbar } from '@angular/material/toolbar';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Errors } from './errors';
 
 @Component({
-  imports: [MatToolbar, RouterOutlet],
+  imports: [MatButton, MatToolbar, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = 'sudoku';
+  protected readonly title = 'Sudoku';
   protected readonly errors = inject(Errors);
 }

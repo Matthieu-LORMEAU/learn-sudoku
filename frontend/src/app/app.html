@@ -1,6 +1,16 @@
 <header>
   <mat-toolbar>
     <h1>{{ title }}</h1>
+    <nav aria-label="Main">
+      <a
+        matButton
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >Play</a
+      >
+      <a matButton routerLink="/techniques" routerLinkActive="active">Techniques</a>
+    </nav>
   </mat-toolbar>
 </header>
 <main>

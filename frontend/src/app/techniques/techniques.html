@@ -1,0 +1,19 @@
+<h2>Solving techniques</h2>
+<p class="intro">
+  Every puzzle here can be solved with logic alone, using the techniques below: a puzzle's level is
+  the hardest one it needs. Stuck in a game? <a routerLink="/">Teach me</a> finds the easiest
+  technique that works on your grid and shows it to you.
+</p>
+
+@for (group of levels; track group.level) {
+  <section>
+    <h3>{{ group.level | titlecase }}</h3>
+    @for (lesson of group.lessons; track lesson.name) {
+      <article>
+        <h4>{{ lesson.name }}</h4>
+        <p>{{ lesson.idea }}</p>
+        <p><strong>How to spot it:</strong> {{ lesson.spot }}</p>
+      </article>
+    }
+  </section>
+}

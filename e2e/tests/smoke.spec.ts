@@ -6,7 +6,9 @@ test("the API and its database are up", async ({ request }) => {
   expect(response.status()).toBe(204);
 });
 
-test("the home page loads without errors or CSP violations", async ({ page }) => {
+test("the home page loads without errors or CSP violations", async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());

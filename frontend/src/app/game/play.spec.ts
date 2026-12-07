@@ -1,0 +1,202 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Hint } from '../api/models/hint';
+import { Play } from './play';
+
+// The first cells, row by row: 5 3 . | . 7 . ...
+const PUZZLE = [
+  ...'530070000600195000098000060800060003400803001700020006060000280000419005000080079',
+].map(Number);
+const SOLUTION = [
+  ...'534678912672195348198342567859761423426853791713924856961537284287419635345286179',
+].map(Number);
+
+describe('Play', () => {
+  let backend: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [Play],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    backend = TestBed.inject(HttpTestingController);
+  });
+
+  async function render(cells = PUZZLE) {
+    const fixture = TestBed.createComponent(Play);
+    backend
+      .expectOne((r) => r.url === '/api/puzzles' && r.params.get('difficulty') === 'easy')
+      .flush({ difficulty: 'easy', cells });
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const cell = (index: number) =>
+      page.querySelector(`[data-cell="${index}"]`) as HTMLButtonElement;
+    const button = (name: string) =>
+      [...page.querySelectorAll('button')].find((b) => b.textContent?.trim() === name) as
+        HTMLButtonElement | undefined;
+    const key = async (index: number, k: string) => {
+      cell(index).click();
+      cell(index).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+      await fixture.whenStable();
+    };
+    return { fixture, page, cell, button, key };
+  }
+
+  function hint(overrides: Partial<Hint>): Hint {
+    return {
+      technique: 'hiddenSingle',
+      explanation: 'In box 1, 4 fits in only one cell: R1C3.',
+      houses: [{ kind: 'box', index: 0 }],
+      pattern: [{ cell: 2, digit: 4 }],
+      placement: { cell: 2, digit: 4 },
+      eliminations: [],
+      candidates: PUZZLE.map(() => []),
+      ...overrides,
+    };
+  }
+
+  async function askHint(ui: Awaited<ReturnType<typeof render>>, answer: Hint) {
+    ui.button('Teach me')?.click();
+    const request = backend.expectOne((r) => r.method === 'POST' && r.url === '/api/hints');
+    request.flush(answer);
+    await ui.fixture.whenStable();
+    return request.request.body;
+  }
+
+  it('starts an easy puzzle and shows its givens', async () => {
+    const { cell, page } = await render();
+    expect(cell(0).querySelector('.value')?.textContent).toBe('5');
+    expect(cell(0).querySelector('.label')?.textContent).toBe('Row 1, column 1: 5, given');
+    expect(cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty');
+    expect(page.querySelector('h2')?.textContent).toContain('Easy puzzle');
+  });
+
+  it('types a digit into the selected cell and marks a repeated digit', async () => {
+    const { cell, key } = await render();
+    await key(2, '4');
+    expect(cell(2).querySelector('.value')?.textContent).toBe('4');
+    await key(3, '5');
+    expect(cell(3).classList).toContain('conflict');
+    expect(cell(0).classList).toContain('conflict');
+  });
+
+  it('does not change a given', async () => {
+    const { cell, key } = await render();
+    await key(0, '9');
+    expect(cell(0).querySelector('.value')?.textContent).toBe('5');
+  });
+
+  it('writes notes in notes mode', async () => {
+    const { cell, key } = await render();
+    await key(2, 'n');
+    await key(2, '1');
+    await key(2, '4');
+    expect(cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty, notes 1 4');
+  });
+
+  it('fills every candidate as notes', async () => {
+    const { cell, button, fixture } = await render();
+    button('Fill notes')?.click();
+    await fixture.whenStable();
+    expect(cell(2).querySelector('.label')?.textContent).toBe(
+      'Row 1, column 3: empty, notes 1 2 4',
+    );
+  });
+
+  it('starts a puzzle of the chosen level', async () => {
+    const { page, button, fixture } = await render();
+    const hard = [...page.querySelectorAll('mat-button-toggle button')].find(
+      (b) => b.textContent?.trim() === 'Hard',
+    ) as HTMLButtonElement;
+    hard.click();
+    button('New game')?.click();
+    await fixture.whenStable();
+    expect(page.textContent).toContain('Creating a hard puzzle');
+    expect(page.querySelector('h2')?.textContent).toContain('Easy puzzle');
+    backend
+      .expectOne((r) => r.url === '/api/puzzles' && r.params.get('difficulty') === 'hard')
+      .flush({ difficulty: 'hard', cells: PUZZLE });
+    await vi.waitFor(() => expect(page.querySelector('h2')?.textContent).toContain('Hard puzzle'));
+  });
+
+  it('teaches the technique first, then shows where, then applies it', async () => {
+    const ui = await render();
+    await ui.key(3, 'n');
+    await ui.key(3, '2');
+    const body = await askHint(ui, hint({}));
+    expect(body.puzzle).toEqual(PUZZLE);
+    expect(body.progress).toEqual(PUZZLE);
+    expect(body.notes[3]).toEqual([2]);
+
+    expect(ui.page.querySelector('mat-card-title')?.textContent).toBe('Hidden single');
+    expect(ui.page.textContent).toContain('How to spot it');
+    expect(ui.cell(1).classList).not.toContain('in-house');
+
+    ui.button('Show me')?.click();
+    await ui.fixture.whenStable();
+    expect(ui.page.textContent).toContain('In box 1, 4 fits in only one cell: R1C3.');
+    expect(ui.cell(1).classList).toContain('in-house');
+    expect(ui.cell(2).querySelector('.placement')?.textContent).toBe('4');
+    expect(ui.cell(36).classList).toContain('blocking'); // the 4 in row 5 rules out column 1
+
+    ui.button('Apply')?.click();
+    await ui.fixture.whenStable();
+    expect(ui.cell(2).querySelector('.value')?.textContent).toBe('4');
+    expect(ui.page.querySelector('mat-card')).toBeNull();
+  });
+
+  it('shows the candidates a step removes and applies them as notes', async () => {
+    const ui = await render();
+    const candidates = PUZZLE.map(() => [] as number[]);
+    candidates[2] = [1, 2, 4];
+    await askHint(
+      ui,
+      hint({
+        technique: 'nakedPair',
+        placement: null,
+        pattern: [],
+        eliminations: [{ cell: 2, digit: 1 }],
+        candidates,
+      }),
+    );
+    ui.button('Show me')?.click();
+    await ui.fixture.whenStable();
+    expect(ui.cell(2).querySelector('.removed')?.textContent).toBe('1');
+    ui.button('Apply')?.click();
+    await ui.fixture.whenStable();
+    expect(ui.cell(2).querySelector('.label')?.textContent).toBe(
+      'Row 1, column 3: empty, notes 2 4',
+    );
+  });
+
+  it('shows a mistake right away and clears it on apply', async () => {
+    const ui = await render();
+    await ui.key(2, '1');
+    await askHint(
+      ui,
+      hint({
+        technique: 'wrongDigits',
+        explanation: 'R1C3 holds a digit that isn’t in the solution.',
+        houses: [],
+        pattern: [{ cell: 2, digit: 1 }],
+        placement: null,
+      }),
+    );
+    expect(ui.page.querySelector('mat-card-title')?.textContent).toBe('A digit to fix');
+    expect(ui.cell(2).classList).toContain('wrong');
+    ui.button('Apply')?.click();
+    await ui.fixture.whenStable();
+    expect(ui.cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty');
+  });
+
+  it('congratulates when the grid is complete and correct', async () => {
+    const almost = [...SOLUTION];
+    almost[2] = 0;
+    const { page, key, button } = await render(almost);
+    await key(2, '4');
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('Solved');
+    expect(button('Teach me')?.disabled).toBe(true);
+  });
+});
