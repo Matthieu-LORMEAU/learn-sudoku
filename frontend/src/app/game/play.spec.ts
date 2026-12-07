@@ -100,13 +100,52 @@ describe('Play', () => {
     expect(cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty, notes 1 4');
   });
 
-  it('fills every candidate as notes', async () => {
-    const { cell, button, fixture } = await render();
-    button('Fill notes')?.click();
+  it('a note replaces a digit entered in the cell', async () => {
+    const { cell, key } = await render();
+    await key(2, '4');
+    await key(2, 'n');
+    await key(2, '1');
+    expect(cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty, notes 1');
+  });
+
+  it('undoes and redoes moves', async () => {
+    const { cell, key, button, fixture } = await render();
+    expect(button('Undo')?.disabled).toBe(true);
+    await key(2, '4');
+    await key(3, '6');
+    button('Undo')?.click();
     await fixture.whenStable();
-    expect(cell(2).querySelector('.label')?.textContent).toBe(
-      'Row 1, column 3: empty, notes 1 2 4',
-    );
+    expect(cell(3).querySelector('.label')?.textContent).toBe('Row 1, column 4: empty');
+    expect(cell(2).querySelector('.value')?.textContent).toBe('4');
+    button('Redo')?.click();
+    await fixture.whenStable();
+    expect(cell(3).querySelector('.value')?.textContent).toBe('6');
+    expect(button('Redo')?.disabled).toBe(true);
+  });
+
+  it('undoes with Ctrl+Z and redoes with Ctrl+Y', async () => {
+    const { cell, key, fixture } = await render();
+    await key(2, '4');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }));
+    await fixture.whenStable();
+    expect(cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'y', ctrlKey: true }));
+    await fixture.whenStable();
+    expect(cell(2).querySelector('.value')?.textContent).toBe('4');
+  });
+
+  it('a new move clears what could be redone', async () => {
+    const { key, button, fixture } = await render();
+    await key(2, '4');
+    button('Undo')?.click();
+    await fixture.whenStable();
+    await key(3, '6');
+    expect(button('Redo')?.disabled).toBe(true);
+  });
+
+  it('has no button that fills in the candidates', async () => {
+    const { button } = await render();
+    expect(button('Fill notes')).toBeUndefined();
   });
 
   it('starts a puzzle of the chosen level', async () => {
@@ -149,6 +188,10 @@ describe('Play', () => {
     await ui.fixture.whenStable();
     expect(ui.cell(2).querySelector('.value')?.textContent).toBe('4');
     expect(ui.page.querySelector('mat-card')).toBeNull();
+
+    ui.button('Undo')?.click();
+    await ui.fixture.whenStable();
+    expect(ui.cell(2).querySelector('.label')?.textContent).toBe('Row 1, column 3: empty');
   });
 
   it('shows the candidates a step removes and applies them as notes', async () => {

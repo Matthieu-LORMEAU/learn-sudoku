@@ -21,12 +21,6 @@ export function sees(a: number, b: number): boolean {
   return a !== b && (rowOf(a) === rowOf(b) || colOf(a) === colOf(b) || boxOf(a) === boxOf(b));
 }
 
-/** The digits no cell seen by `cell` holds yet. */
-export function candidates(values: readonly number[], cell: number): number[] {
-  const seen = new Set(CELLS.filter((c) => sees(c, cell)).map((c) => values[c]));
-  return DIGITS.filter((d) => !seen.has(d));
-}
-
 /** Cells holding a digit that another cell of their row, column or box holds too. */
 export function conflicts(values: readonly number[]): Set<number> {
   return new Set(

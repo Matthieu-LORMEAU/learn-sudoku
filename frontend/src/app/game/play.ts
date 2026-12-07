@@ -37,6 +37,13 @@ import { DIGITS } from './grid';
   ],
   templateUrl: './play.html',
   styleUrl: './play.css',
+  host: {
+    '(window:keydown.control.z)': 'state.undo()',
+    '(window:keydown.meta.z)': 'state.undo()',
+    '(window:keydown.control.y)': 'state.redo()',
+    '(window:keydown.control.shift.z)': 'state.redo()',
+    '(window:keydown.meta.shift.z)': 'state.redo()',
+  },
 })
 export class Play {
   protected readonly state = inject(GameState);

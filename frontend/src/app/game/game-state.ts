@@ -1,13 +1,18 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, WritableSignal, computed, inject, signal } from '@angular/core';
 import { Api } from '../api/api';
 import { getHint } from '../api/fn/sudoku/get-hint';
 import { newPuzzle } from '../api/fn/sudoku/new-puzzle';
 import { Hint } from '../api/models/hint';
 import { Level } from '../api/models/level';
-import { CELLS, candidates, conflicts, sees } from './grid';
+import { CELLS, conflicts, sees } from './grid';
 
 const empty = (): number[] => CELLS.map(() => 0);
 const noNotes = (): number[][] => CELLS.map(() => []);
+
+interface Snapshot {
+  values: number[];
+  notes: number[][];
+}
 
 /** The game in progress: kept while the player visits other pages. */
 @Injectable({ providedIn: 'root' })
@@ -26,9 +31,13 @@ export class GameState {
   readonly hint = signal<Hint | null>(null);
   /** The hint first names its technique; "Show me" then reveals where it applies. */
   readonly hintShown = signal(false);
+  private readonly undoStack = signal<Snapshot[]>([]);
+  private readonly redoStack = signal<Snapshot[]>([]);
 
   readonly started = computed(() => this.givens().some((v) => v !== 0));
   readonly conflicts = computed(() => conflicts(this.values()));
+  readonly canUndo = computed(() => this.undoStack().length > 0);
+  readonly canRedo = computed(() => this.redoStack().length > 0);
   readonly solved = computed(
     () => this.started() && this.values().every((v) => v !== 0) && this.conflicts().size === 0,
   );
@@ -42,6 +51,8 @@ export class GameState {
       this.givens.set(puzzle.cells);
       this.values.set([...puzzle.cells]);
       this.notes.set(noNotes());
+      this.undoStack.set([]);
+      this.redoStack.set([]);
       this.selected.set(null);
       this.closeHint();
     } catch {
@@ -56,31 +67,36 @@ export class GameState {
     return this.givens()[cell] !== 0;
   }
 
-  /** A digit typed into the selected cell: a note in notes mode, else its value. */
+  /** A digit typed into the selected cell: a note in notes mode (replacing an entered
+   * digit), else its value. */
   enter(digit: number): void {
     const cell = this.selected();
     if (cell === null || this.isGiven(cell) || this.solved()) return;
-    this.closeHint();
-    if (this.notesMode() && this.values()[cell] === 0) {
-      this.toggleNote(cell, digit);
-    } else {
-      this.place(cell, digit);
-    }
+    this.record(() => {
+      if (this.notesMode()) {
+        this.setValue(cell, 0);
+        this.toggleNote(cell, digit);
+      } else {
+        this.place(cell, digit);
+      }
+    });
   }
 
   erase(): void {
     const cell = this.selected();
     if (cell === null || this.isGiven(cell)) return;
-    this.closeHint();
-    this.setValue(cell, 0);
-    this.setNotes(cell, []);
+    this.record(() => {
+      this.setValue(cell, 0);
+      this.setNotes(cell, []);
+    });
   }
 
-  /** Writes every candidate the row, column and box allow in each empty cell. */
-  fillNotes(): void {
-    this.closeHint();
-    const values = this.values();
-    this.notes.set(CELLS.map((c) => (values[c] === 0 ? candidates(values, c) : [])));
+  undo(): void {
+    this.travel(this.undoStack, this.redoStack);
+  }
+
+  redo(): void {
+    this.travel(this.redoStack, this.undoStack);
   }
 
   async teachMe(): Promise<void> {
@@ -110,7 +126,10 @@ export class GameState {
 
   applyHint(): void {
     const hint = this.hint();
-    if (!hint) return;
+    if (hint) this.record(() => this.apply(hint));
+  }
+
+  private apply(hint: Hint): void {
     for (const cell of hint.clear) this.setValue(cell, 0);
     for (const { cell, digit } of hint.addNotes) this.addNote(cell, digit);
     if (hint.candidates.length) {
@@ -121,7 +140,32 @@ export class GameState {
       );
     }
     if (hint.placement) this.place(hint.placement.cell, hint.placement.digit);
+  }
+
+  /** Runs a move; if it changed the grid, it can be undone. Any move ends the hint. */
+  private record(move: () => void): void {
     this.closeHint();
+    const before = this.snapshot();
+    move();
+    if (JSON.stringify(before) !== JSON.stringify(this.snapshot())) {
+      this.undoStack.update((stack) => [...stack, before]);
+      this.redoStack.set([]);
+    }
+  }
+
+  /** Moves back (or forward) one snapshot, keeping the current one on the other stack. */
+  private travel(from: WritableSignal<Snapshot[]>, to: WritableSignal<Snapshot[]>): void {
+    const target = from().at(-1);
+    if (!target) return;
+    this.closeHint();
+    to.update((stack) => [...stack, this.snapshot()]);
+    from.update((stack) => stack.slice(0, -1));
+    this.values.set(target.values);
+    this.notes.set(target.notes);
+  }
+
+  private snapshot(): Snapshot {
+    return { values: this.values(), notes: this.notes() };
   }
 
   /** Places a digit and drops it from the notes of every cell that sees it. */

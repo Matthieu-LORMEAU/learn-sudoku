@@ -21,7 +21,7 @@
 
 <h2>{{ state.difficulty() | titlecase }} puzzle</h2>
 @if (state.creating(); as creating) {
-  <p class="creating" role="status">Creating a {{ creating }} puzzle…</p>
+  <p class="creating" role="status">Creating a {{ creating }} puzzleâ€¦</p>
 }
 
 <div class="layout">
@@ -107,8 +107,13 @@
     </div>
 
     <div class="tools">
+      <button matButton="tonal" type="button" [disabled]="!state.canUndo()" (click)="state.undo()">
+        Undo
+      </button>
+      <button matButton="tonal" type="button" [disabled]="!state.canRedo()" (click)="state.redo()">
+        Redo
+      </button>
       <button matButton="tonal" type="button" (click)="state.erase()">Erase</button>
-      <button matButton="tonal" type="button" (click)="state.fillNotes()">Fill notes</button>
       <mat-slide-toggle [checked]="state.notesMode()" (change)="state.notesMode.set($event.checked)"
         >Notes</mat-slide-toggle
       >
@@ -124,7 +129,8 @@
       Teach me
     </button>
     <p class="help">
-      Select a cell, then type or tap a digit. Arrows move, N toggles notes, Backspace erases.
+      Select a cell, then type or tap a digit. Arrows move, N toggles notes, Backspace erases,
+      Ctrl+Z undoes, Ctrl+Y redoes.
     </p>
   </div>
 </div>
