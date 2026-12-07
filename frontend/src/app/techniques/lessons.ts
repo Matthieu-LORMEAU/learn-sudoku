@@ -20,3 +20,13 @@ export const TECHNIQUE_LEVELS: Record<Technique, Level> = {
   swordfish: 'expert',
   jellyfish: 'expert',
 };
+
+export const TECHNIQUES = Object.keys(TECHNIQUE_LEVELS).filter(isTechnique);
+
+function isTechnique(id: string): id is Technique {
+  return id in TECHNIQUE_LEVELS;
+}
+
+/** The English path of a technique's page: xyWing → /techniques/xy-wing. */
+export const techniquePath = (id: Technique): string =>
+  `/techniques/${id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;

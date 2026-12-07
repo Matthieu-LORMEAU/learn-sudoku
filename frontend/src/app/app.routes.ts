@@ -1,24 +1,38 @@
 import { Routes } from '@angular/router';
+import { Lang, LANGS, language, MESSAGES } from './i18n/i18n';
+import { TECHNIQUES, techniquePath } from './techniques/lessons';
 
-export const routes: Routes = [
-  {
-    path: '',
-    title: 'Learn Sudoku · Play free sudoku with hints that teach you',
-    data: {
-      description:
-        'Play free sudoku puzzles from easy to expert. Stuck? Get a hint that explains the ' +
-        'technique to use, step by step, and become a better solver.',
+/** The site's pages in `lang`, with what search engines show of them. */
+function pages(lang: Lang): Routes {
+  const t = MESSAGES[lang];
+  return [
+    {
+      path: '',
+      title: t.seo.playTitle,
+      data: { description: t.seo.playDescription },
+      loadComponent: () => import('./game/play').then((m) => m.Play),
     },
-    loadComponent: () => import('./game/play').then((m) => m.Play),
-  },
-  {
-    path: 'techniques',
-    title: 'Sudoku solving techniques, with examples · Learn Sudoku',
-    data: {
-      description:
-        'Learn sudoku solving techniques with worked examples: hidden and naked singles, ' +
-        'pairs, pointing, X-Wing, Swordfish, XY-Wing and more.',
+    {
+      path: 'techniques',
+      title: t.seo.techniquesTitle,
+      data: { description: t.seo.techniquesDescription },
+      loadComponent: () => import('./techniques/techniques').then((m) => m.Techniques),
     },
-    loadComponent: () => import('./techniques/techniques').then((m) => m.Techniques),
-  },
-];
+    ...TECHNIQUES.map((technique) => ({
+      path: techniquePath(technique).slice(1),
+      title: t.seo.techniqueTitle(t.lessons[technique].name),
+      data: { description: t.lessons[technique].idea, technique },
+      loadComponent: () => import('./techniques/technique-page').then((m) => m.TechniquePage),
+    })),
+  ];
+}
+
+// English last: its pages have no prefix.
+const ORDER: Lang[] = [...LANGS.filter((lang) => lang !== 'en'), 'en'];
+
+/** English at the root, the other languages under their code: /fr/techniques. */
+export const routes: Routes = ORDER.map((lang) => ({
+  path: lang === 'en' ? '' : lang,
+  canActivate: [language(lang)],
+  children: pages(lang),
+}));

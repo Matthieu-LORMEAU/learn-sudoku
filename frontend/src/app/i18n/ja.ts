@@ -3,6 +3,15 @@ import { Messages, joinList } from './en';
 export const JA: Messages = {
   name: '日本語',
   nav: { main: 'メイン', play: 'プレイ', techniques: 'テクニック', language: '言語' },
+  seo: {
+    playTitle: 'Learn Sudoku · 解き方を教えてくれるヒント付きの無料ナンプレ',
+    playDescription:
+      '初級から上級まで無料で数独が遊べます。行き詰まったら、使うべきテクニックをヒントが一歩ずつ説明します。',
+    techniquesTitle: '数独の解き方テクニック（例題付き） · Learn Sudoku',
+    techniquesDescription:
+      '実際の例題で数独のテクニックを学ぼう：隠れシングル、裸のシングル、ペア、X-Wing、Swordfish、XY-Wing など。',
+    techniqueTitle: (name) => `${name}：数独テクニックを例題で解説 · Learn Sudoku`,
+  },
   install: {
     label: 'アプリをインストール',
     text: 'Learn Sudoku をインストール：ワンタップで、オフラインでも遊べます。',
@@ -81,6 +90,7 @@ export const JA: Messages = {
   },
   techniques: {
     title: '解き方のテクニック',
+    all: 'すべてのテクニック',
     introBefore:
       'ここの問題はすべて、下のテクニックを使って論理だけで解けます。問題のレベルは、必要な' +
       'いちばん難しいテクニックで決まります。テクニックを開くと、実際の局面で試せます。' +

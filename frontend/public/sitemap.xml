@@ -2,4 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://learn-sudoku.org/</loc></url>
   <url><loc>https://learn-sudoku.org/techniques</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/hidden-single</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/naked-single</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/pointing-candidates</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/box-line-reduction</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/naked-pair</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/hidden-pair</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/naked-triple</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/hidden-triple</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/x-wing</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/naked-quad</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/hidden-quad</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/xy-wing</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/swordfish</loc></url>
+  <url><loc>https://learn-sudoku.org/techniques/jellyfish</loc></url>
 </urlset>

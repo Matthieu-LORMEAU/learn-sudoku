@@ -100,8 +100,8 @@
               <button matButton type="button" (click)="state.closeHint()">
                 {{ t().play.close }}
               </button>
-              @if (lesson.level) {
-                <a matButton routerLink="/techniques" [fragment]="hint.technique ?? undefined">{{
+              @if (hint.technique; as technique) {
+                <a matButton [routerLink]="i18n.link(techniquePath(technique))">{{
                   t().play.more
                 }}</a>
               }
@@ -168,5 +168,6 @@
 </div>
 
 <aside [attr.aria-label]="t().play.yourGames">
-  <app-game-list />
+  <!-- Saved games live in this browser only: not in the prerendered page. -->
+  <app-game-list ngSkipHydration />
 </aside>

@@ -5,6 +5,15 @@ const HOUSES = { row: 'la fila', column: 'la columna', box: 'la caja' } as const
 export const ES: Messages = {
   name: 'Español',
   nav: { main: 'Principal', play: 'Jugar', techniques: 'Técnicas', language: 'Idioma' },
+  seo: {
+    playTitle: 'Learn Sudoku · Sudoku gratis, con pistas que te enseñan',
+    playDescription:
+      'Juega sudokus gratis, de fácil a experto. ¿Atascado? Una pista te explica la técnica que usar, paso a paso, para mejorar.',
+    techniquesTitle: 'Técnicas para resolver sudokus, con ejemplos · Learn Sudoku',
+    techniquesDescription:
+      'Aprende las técnicas del sudoku con ejemplos resueltos: candidatos únicos, parejas, apuntamiento, X-Wing, Swordfish, XY-Wing y más.',
+    techniqueTitle: (name) => `${name}: técnica de sudoku explicada, con un ejemplo · Learn Sudoku`,
+  },
   install: {
     label: 'Instalar la aplicación',
     text: 'Instala Learn Sudoku: juega con un toque, incluso sin conexión.',
@@ -85,6 +94,7 @@ export const ES: Messages = {
   },
   techniques: {
     title: 'Técnicas de resolución',
+    all: 'Todas las técnicas',
     introBefore:
       'Todos los sudokus de aquí se resuelven solo con lógica, usando las técnicas de abajo: el ' +
       'nivel de un sudoku es el de la técnica más difícil que necesita. Abre una técnica para ' +
