@@ -50,11 +50,19 @@ export const FR: Messages = {
     clearNotes: 'Effacer les notes',
     notes: 'Notes',
     teachMe: 'Apprends-moi',
-    help:
-      'Choisissez une case, puis tapez ou touchez un chiffre. Les flèches déplacent, Espace ou un 2e appui sur la case bascule les ' +
-      'notes, Retour arrière efface, Ctrl+Z annule, Ctrl+Y rétablit. « Remplir les notes » écrit ' +
-      'tous les chiffres encore possibles dans chaque case vide ; placer un chiffre le retire des ' +
-      'notes qu’il exclut. « Effacer les notes » les retire toutes.',
+    help: {
+      title: 'Comment jouer',
+      write: 'Tapez un chiffre dans la case choisie',
+      writeTouch: 'Touchez une case, puis un chiffre',
+      switch: 'Basculer entre chiffres et notes',
+      switchTouch: 'Touchez à nouveau la case choisie pour basculer entre chiffres et notes',
+      move: 'Déplacer',
+      erase: 'Effacer',
+      undoRedo: 'Annuler / rétablir',
+      space: 'Espace',
+      ctrl: 'Ctrl',
+      fill: '« Remplir les notes » écrit tous les chiffres encore possibles dans chaque case vide ; placer un chiffre le retire des notes qu’il exclut. « Effacer les notes » les retire toutes.',
+    },
     yourGames: 'Vos parties',
   },
   board: {

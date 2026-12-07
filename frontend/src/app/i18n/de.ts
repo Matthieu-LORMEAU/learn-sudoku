@@ -47,11 +47,20 @@ export const DE: Messages = {
     clearNotes: 'Notizen löschen',
     notes: 'Notizen',
     teachMe: 'Bring es mir bei',
-    help:
-      'Wähle eine Zelle und tippe eine Ziffer. Pfeiltasten bewegen, Leertaste oder erneutes Tippen auf die Zelle schaltet Notizen um, ' +
-      'Rücktaste löscht, Strg+Z macht rückgängig, Strg+Y wiederholt. „Notizen ausfüllen“ ' +
-      'schreibt jede Ziffer, die eine leere Zelle noch annehmen kann; eine gesetzte Ziffer ' +
-      'verschwindet aus den Notizen, die sie ausschließt. „Notizen löschen“ entfernt sie alle.',
+    help: {
+      title: 'So wird gespielt',
+      write: 'Tippe eine Ziffer in die gewählte Zelle',
+      writeTouch: 'Tippe auf eine Zelle, dann auf eine Ziffer',
+      switch: 'Zwischen Ziffern und Notizen wechseln',
+      switchTouch:
+        'Tippe erneut auf die gewählte Zelle, um zwischen Ziffern und Notizen zu wechseln',
+      move: 'Bewegen',
+      erase: 'Löschen',
+      undoRedo: 'Rückgängig / wiederholen',
+      space: 'Leertaste',
+      ctrl: 'Strg',
+      fill: '„Notizen ausfüllen“ schreibt jede Ziffer, die eine leere Zelle noch annehmen kann; eine gesetzte Ziffer verschwindet aus den Notizen, die sie ausschließt. „Notizen löschen“ entfernt sie alle.',
+    },
     yourGames: 'Deine Spiele',
   },
   board: {
