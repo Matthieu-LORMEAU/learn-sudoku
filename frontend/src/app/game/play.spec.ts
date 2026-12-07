@@ -200,7 +200,7 @@ describe('Play', () => {
     const more = [...ui.page.querySelectorAll('mat-card a')].find((a) =>
       a.textContent?.includes('More on this technique'),
     );
-    expect(more?.getAttribute('href')).toBe('/techniques/hidden-single');
+    expect(more?.getAttribute('href')).toBe('/techniques#hiddenSingle');
     expect(ui.cell(1).classList).not.toContain('in-house');
 
     ui.button('Show me')?.click();

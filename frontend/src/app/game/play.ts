@@ -13,7 +13,7 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../i18n/i18n';
 import { explain } from '../i18n/explain';
-import { LEVELS, TECHNIQUE_LEVELS, techniquePath } from '../techniques/lessons';
+import { LEVELS, TECHNIQUE_LEVELS } from '../techniques/lessons';
 import { Board } from './board';
 import { GameList } from './game-list';
 import { SavedGames } from './saved-games';
@@ -56,7 +56,6 @@ export class Play {
   protected readonly state = inject(GameState);
   protected readonly digits = DIGITS;
   protected readonly levels = LEVELS;
-  protected readonly techniquePath = techniquePath;
   protected readonly sharing = signal(false);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;

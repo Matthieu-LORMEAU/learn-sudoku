@@ -101,7 +101,7 @@
                 {{ t().play.close }}
               </button>
               @if (hint.technique; as technique) {
-                <a matButton [routerLink]="i18n.link(techniquePath(technique))">{{
+                <a matButton [routerLink]="i18n.link('/techniques')" [fragment]="technique">{{
                   t().play.more
                 }}</a>
               }
