@@ -1,0 +1,18 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# app re-exports what api needs from db (pool, connect, migrate), so api never touches SQL.
+[dependencies]
+domain.workspace = true
+db.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+sqlx.workspace = true

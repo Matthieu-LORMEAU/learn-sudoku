@@ -1,0 +1,32 @@
+# Weekly update PRs; CI must pass before merging. cooldown: new releases wait 7 days first,
+# so a compromised release is usually caught and yanked before it reaches us.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /backend
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { rust-minor: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directories: [/frontend, /e2e]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { npm-minor: { update-types: [minor, patch] } }
+    ignore: # Angular supports one TypeScript minor; `ng update` moves it with Angular
+      - { dependency-name: typescript, update-types: [version-update:semver-major, version-update:semver-minor] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: docker
+    directories: [/backend, /frontend, /.devcontainer]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    ignore: # Postgres majors need a dump/restore of existing data: upgrade by hand
+      - { dependency-name: postgres, update-types: [version-update:semver-major] }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    ignore: # Postgres majors need a dump/restore of existing data: upgrade by hand
+      - { dependency-name: postgres, update-types: [version-update:semver-major] }

@@ -1,0 +1,49 @@
+# Project rules
+
+Rust (Axum, SQLx) backend + Angular frontend. See backend/CLAUDE.md and frontend/CLAUDE.md.
+Settled decisions are in docs/decisions.md: don't re-debate them, propose an update instead.
+
+## Workflow
+- New behavior = `/tdd` skill: acceptance criteria → open product questions (if any) → tests → implement.
+- While iterating: `just quick` and tests of the crate/feature you touch.
+- When you stop to wait for the user (a question), start the message with
+  `QUESTION:`. Any other stop runs the Stop hook: tests + checks of what you changed and the
+  Playwright main flows must pass. Asked to skip tests, say so before writing code (the hook
+  will block) and offer the smallest set that covers the change.
+- The shell starts at the project root and a `cd` carries over to later commands: run git and
+  file reads from the root with paths (`cat backend/Cargo.toml`), and `cd` only with the tool
+  that needs its folder (`cd frontend && npx ng generate component <name>`).
+- Work on a branch (`git switch -c <name>`), never on main. Commit after each green step, small
+  commits. Never push.
+
+## Lean
+- Smallest idiomatic change that solves the task, with the standard tool for the job.
+  No unrequested features, options, abstractions or refactors.
+- Idiomatic means the current recommended way for the version in use (Rust 2024, Angular 22:
+  signals, signal forms): check the official docs, don't write from older habits.
+- Never hand-roll what a library built for the task already solves (autocomplete, maps,
+  carousels, rich text, charts, dates, solvers, ML models...): use the recognized, widely used,
+  maintained one (typically 10k+ GitHub stars). Judge by what you'd otherwise write: more than
+  a few dozen lines, or code hard to read and maintain, means use the library; a few clear
+  lines mean it's overkill. Ask before adding a dependency (CI blocks it unapproved).
+- No comments that restate code. Comment only a non-obvious *why*.
+- No checks the types already guarantee. Delete dead code, don't comment it out.
+- Replies: what changed + check status. No essays.
+
+## Safety
+- Never log or return secrets, passwords, tokens, cookies or personal data (emails, names):
+  log ids. Error details shown to users must not leak internals.
+- Migrations add before they remove: new columns nullable or with a default; rename or drop
+  only once no code uses the old one. Running code then keeps working on the new schema.
+- Lists are paginated (`domain::page::Limit`, ≤ 100). Every query filtering a big table has an index.
+
+## Example <!-- example: notes -->
+- `notes` is a small example feature through every layer and its tests: copy its patterns. <!-- example: notes -->
+- `just remove-example` deletes it when the project no longer needs it. <!-- example: notes -->
+
+## Never
+- Edit generated code: frontend/src/app/api/, backend/.sqlx/ (regenerate instead).
+- Read or edit .env.
+- Silence checks: `unwrap()`, `unsafe`, `#[allow]`, panics, `any`, `as` casts, `!`, `@ts-ignore`,
+  `@ts-expect-error` and `eslint-disable` are blocked by lints; if a lint is truly wrong, use
+  `#[expect(lint, reason = "...")]` (Rust) and say so in your reply.
