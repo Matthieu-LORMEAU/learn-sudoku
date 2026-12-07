@@ -93,9 +93,92 @@ app-board {
 }
 
 .help {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-low);
+  font: var(--mat-sys-body-medium);
+}
+
+.help h3 {
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-small);
+}
+
+.help ul {
+  display: grid;
+  gap: 8px;
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.help p {
+  margin: 12px 0 0;
   color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-body-small);
+}
+
+/* A touch screen has no keys to list, a mouse no taps. */
+@media (pointer: coarse) {
+  .help .keys {
+    display: none;
+  }
+}
+
+@media not (pointer: coarse) {
+  .help .touch {
+    display: none;
+  }
+}
+
+kbd {
+  min-width: 1.6em;
+  padding: 1px 6px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: var(--mat-sys-surface);
+  font: var(--mat-sys-label-large);
+  text-align: center;
+}
+
+.modes {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-right: 4px;
+}
+
+/* Small cells drawn like the selected cell on the board, in each mode. */
+.mini {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--cream);
+  color: var(--mat-sys-primary);
+  font-family: var(--cozy-serif);
+}
+
+.mini.digit {
+  background: var(--mat-sys-primary-container);
+}
+
+.mini.note {
+  place-items: start;
+  padding: 1px 3px;
+  background:
+    linear-gradient(135deg, var(--mat-sys-tertiary-container) 0 32%, transparent 32%),
+    var(--mat-sys-surface-container-high);
+  font-family: system-ui;
+  font-size: 0.6em;
 }
 
 .hint p {

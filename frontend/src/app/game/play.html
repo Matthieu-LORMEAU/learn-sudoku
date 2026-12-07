@@ -169,7 +169,36 @@
       >
         {{ t().play.teachMe }}
       </button>
-      <p class="help">{{ t().play.help }}</p>
+      @let help = t().play.help;
+      <section class="help" [attr.aria-label]="help.title">
+        <h3>{{ help.title }}</h3>
+        <!-- Keys on a computer, taps on a touch screen: CSS shows one list. -->
+        <ul class="keys">
+          <li><kbd>1</kbd>–<kbd>9</kbd> {{ help.write }}</li>
+          <li>
+            <kbd>{{ help.space }}</kbd>
+            <span class="modes" aria-hidden="true"
+              ><span class="mini digit">5</span>⇄<span class="mini note">5</span></span
+            >
+            {{ help.switch }}
+          </li>
+          <li><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> {{ help.move }}</li>
+          <li><kbd>⌫</kbd> {{ help.erase }}</li>
+          <li>
+            <kbd>{{ help.ctrl }}+Z</kbd> <kbd>{{ help.ctrl }}+Y</kbd> {{ help.undoRedo }}
+          </li>
+        </ul>
+        <ul class="touch">
+          <li><span class="mini" aria-hidden="true"></span> {{ help.writeTouch }}</li>
+          <li>
+            <span class="modes" aria-hidden="true"
+              ><span class="mini digit">5</span>⇄<span class="mini note">5</span></span
+            >
+            {{ help.switchTouch }}
+          </li>
+        </ul>
+        <p>{{ help.fill }}</p>
+      </section>
     </div>
   </div>
 </div>

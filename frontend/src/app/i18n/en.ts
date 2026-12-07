@@ -103,7 +103,19 @@ export interface Messages {
     clearNotes: string;
     notes: string;
     teachMe: string;
-    help: string;
+    help: {
+      title: string;
+      write: string;
+      writeTouch: string;
+      switch: string;
+      switchTouch: string;
+      move: string;
+      erase: string;
+      undoRedo: string;
+      space: string;
+      ctrl: string;
+      fill: string;
+    };
     yourGames: string;
   };
   board: {
@@ -223,10 +235,19 @@ export const EN: Messages = {
     clearNotes: 'Clear notes',
     notes: 'Notes',
     teachMe: 'Teach me',
-    help:
-      'Select a cell, then type or tap a digit. Arrows move, Space or tapping the cell again switches notes, Backspace erases, ' +
-      'Ctrl+Z undoes, Ctrl+Y redoes. Fill notes writes every digit each empty cell can still ' +
-      'take; placing a digit removes it from the notes it rules out. Clear notes then erases them all.',
+    help: {
+      title: 'How to play',
+      write: 'Type a digit in the selected cell',
+      writeTouch: 'Tap a cell, then a digit',
+      switch: 'Switch between digits and notes',
+      switchTouch: 'Tap the selected cell again to switch between digits and notes',
+      move: 'Move',
+      erase: 'Erase',
+      undoRedo: 'Undo / redo',
+      space: 'Space',
+      ctrl: 'Ctrl',
+      fill: 'Fill notes writes every digit each empty cell can still take; placing a digit removes it from the notes it rules out. Clear notes then erases them all.',
+    },
     yourGames: 'Your games',
   },
   board: {

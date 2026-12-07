@@ -44,9 +44,19 @@ export const ZH: Messages = {
     clearNotes: '清除笔记',
     notes: '笔记',
     teachMe: '教我',
-    help:
-      '选择一个格子，然后输入或点击数字。方向键移动，空格键或再次点击格子切换笔记，Backspace 擦除，Ctrl+Z 撤销，' +
-      'Ctrl+Y 重做。“填写笔记”会在每个空格写下所有仍可填的数字；填入一个数字后，它会从相关的笔记中消失。“清除笔记”会全部清除。',
+    help: {
+      title: '玩法',
+      write: '在选中的格子里输入数字',
+      writeTouch: '点击格子，再点击数字',
+      switch: '在数字和笔记之间切换',
+      switchTouch: '再次点击选中的格子，在数字和笔记之间切换',
+      move: '移动',
+      erase: '擦除',
+      undoRedo: '撤销 / 重做',
+      space: '空格',
+      ctrl: 'Ctrl',
+      fill: '“填写笔记”会在每个空格写下所有仍可填的数字；填入一个数字后，它会从相关的笔记中消失。“清除笔记”会全部清除。',
+    },
     yourGames: '你的游戏',
   },
   board: {

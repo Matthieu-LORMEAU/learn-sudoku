@@ -47,10 +47,19 @@ export const ES: Messages = {
     clearNotes: 'Borrar notas',
     notes: 'Notas',
     teachMe: 'Enséñame',
-    help:
-      'Elige una celda y escribe o toca un dígito. Las flechas mueven, Espacio o tocar de nuevo la celda cambia a notas, ' +
-      'Retroceso borra, Ctrl+Z deshace, Ctrl+Y rehace. «Rellenar notas» escribe todos los dígitos ' +
-      'que cada celda vacía aún admite; al colocar un dígito, se quita de las notas que descarta. «Borrar notas» las quita todas.',
+    help: {
+      title: 'Cómo jugar',
+      write: 'Escribe un dígito en la celda elegida',
+      writeTouch: 'Toca una celda y luego un dígito',
+      switch: 'Cambiar entre dígitos y notas',
+      switchTouch: 'Toca de nuevo la celda elegida para cambiar entre dígitos y notas',
+      move: 'Mover',
+      erase: 'Borrar',
+      undoRedo: 'Deshacer / rehacer',
+      space: 'Espacio',
+      ctrl: 'Ctrl',
+      fill: '«Rellenar notas» escribe todos los dígitos que cada celda vacía aún admite; al colocar un dígito, se quita de las notas que descarta. «Borrar notas» las quita todas.',
+    },
     yourGames: 'Tus partidas',
   },
   board: {
