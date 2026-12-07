@@ -7,7 +7,10 @@ COPY . .
 RUN npx ng build --configuration production
 
 FROM nginxinc/nginx-unprivileged:stable-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# The image's entrypoint writes conf.d/default.conf from this template, with the DNS server it
+# finds and BACKEND_URL (on Railway: http://<backend service>.railway.internal:8080).
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 BACKEND_URL=http://backend:8080
 COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
 EXPOSE 8080
