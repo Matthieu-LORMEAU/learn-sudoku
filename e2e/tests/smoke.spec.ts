@@ -32,3 +32,14 @@ test("the site can be installed as an app that updates", async ({ request }) => 
   const worker = await request.get("/ngsw-worker.js");
   expect(worker.headers()["cache-control"]).toBe("no-cache");
 });
+
+test("search engines get robots.txt, the sitemap and each page's description", async ({
+  page,
+  request,
+}) => {
+  expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("<urlset");
+  await page.goto("/techniques");
+  await expect(page).toHaveTitle(/techniques/i);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /X-Wing/);
+});
