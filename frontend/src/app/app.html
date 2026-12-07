@@ -15,17 +15,18 @@
       <a matButton routerLink="/techniques" routerLinkActive="active">{{ t().nav.techniques }}</a>
     </nav>
     <button
-      matButton
+      matIconButton
       class="lang"
       type="button"
       [matMenuTriggerFor]="languages"
       [attr.aria-label]="t().nav.language + ': ' + t().name"
     >
-      {{ t().name }}
+      <img [src]="'flags/' + i18n.lang() + '.svg'" alt="" width="28" height="19" />
     </button>
     <mat-menu #languages="matMenu">
       @for (lang of langs; track lang) {
         <button mat-menu-item type="button" [attr.lang]="lang" (click)="i18n.lang.set(lang)">
+          <img class="flag" [src]="'flags/' + lang + '.svg'" alt="" width="24" height="16" />
           {{ i18n.names[lang] }}
         </button>
       }

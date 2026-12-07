@@ -33,6 +33,20 @@ nav {
   margin-left: auto;
 }
 
+/* On a phone: logo and flag on the first row, the links below. */
+@media (max-width: 600px) {
+  nav {
+    order: 3;
+    width: 100%;
+  }
+}
+
+.lang img {
+  display: block;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 40%);
+}
+
 .active {
   background: rgb(255 248 238 / 18%);
 }
@@ -46,4 +60,11 @@ main {
   border-radius: 12px;
   background: var(--mat-sys-error-container);
   color: var(--mat-sys-on-error-container);
+}
+
+.flag {
+  margin-right: 8px;
+  vertical-align: middle;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
 }
