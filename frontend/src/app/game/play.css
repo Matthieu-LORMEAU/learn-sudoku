@@ -114,3 +114,14 @@ app-board {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Points down to open the panel, up to fold it again. */
+.toggle .chevron {
+  margin-left: 4px;
+  vertical-align: middle;
+  transition: transform 150ms;
+}
+
+.toggle.open .chevron {
+  transform: rotate(180deg);
+}

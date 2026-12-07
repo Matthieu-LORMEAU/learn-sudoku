@@ -335,6 +335,19 @@ describe('Play', () => {
   });
 
   describe('load and export', () => {
+    it('folds the panel again with the same button', async () => {
+      const ui = await render();
+      const toggle = ui.button('Load or export');
+      toggle?.click();
+      await ui.fixture.whenStable();
+      expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+      expect(ui.page.querySelector('app-share-panel')).not.toBeNull();
+      toggle?.click();
+      await ui.fixture.whenStable();
+      expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+      expect(ui.page.querySelector('app-share-panel')).toBeNull();
+    });
+
     async function openPanel() {
       const ui = await render();
       ui.button('Load or export')?.click();
