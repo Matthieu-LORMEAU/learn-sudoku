@@ -1,0 +1,12 @@
+@if (prompt()) {
+  <aside [attr.aria-label]="t().install.label">
+    <img src="logo.svg" alt="" width="32" height="32" />
+    <p>{{ t().install.text }}</p>
+    <div class="actions">
+      <button matButton="filled" type="button" (click)="install()">
+        {{ t().install.install }}
+      </button>
+      <button matButton type="button" (click)="dismiss()">{{ t().install.dismiss }}</button>
+    </div>
+  </aside>
+}

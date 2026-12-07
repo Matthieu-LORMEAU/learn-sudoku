@@ -7,6 +7,12 @@ const du = (text: string): string => text.replaceAll('de le bloc', 'du bloc');
 export const FR: Messages = {
   name: 'Français',
   nav: { main: 'Principal', play: 'Jouer', techniques: 'Techniques', language: 'Langue' },
+  install: {
+    label: 'Installer l’application',
+    text: 'Installez Learn Sudoku : jouez en un geste, même hors ligne.',
+    install: 'Installer',
+    dismiss: 'Plus tard',
+  },
   levels: { easy: 'Facile', medium: 'Moyen', hard: 'Difficile', expert: 'Expert' },
   error: 'Une erreur est survenue. Réessayez.',
   play: {

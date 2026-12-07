@@ -5,6 +5,12 @@ const HOUSES = { row: 'la fila', column: 'la columna', box: 'la caja' } as const
 export const ES: Messages = {
   name: 'Español',
   nav: { main: 'Principal', play: 'Jugar', techniques: 'Técnicas', language: 'Idioma' },
+  install: {
+    label: 'Instalar la aplicación',
+    text: 'Instala Learn Sudoku: juega con un toque, incluso sin conexión.',
+    install: 'Instalar',
+    dismiss: 'Ahora no',
+  },
   levels: { easy: 'Fácil', medium: 'Medio', hard: 'Difícil', expert: 'Experto' },
   error: 'Algo salió mal. Inténtalo de nuevo.',
   play: {

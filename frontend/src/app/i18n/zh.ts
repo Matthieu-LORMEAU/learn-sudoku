@@ -3,6 +3,12 @@ import { Messages, joinList } from './en';
 export const ZH: Messages = {
   name: '中文',
   nav: { main: '主菜单', play: '游戏', techniques: '技巧', language: '语言' },
+  install: {
+    label: '安装应用',
+    text: '安装 Learn Sudoku：一键开玩，离线也能玩。',
+    install: '安装',
+    dismiss: '以后再说',
+  },
   levels: { easy: '简单', medium: '中等', hard: '困难', expert: '专家' },
   error: '出错了，请重试。',
   play: {

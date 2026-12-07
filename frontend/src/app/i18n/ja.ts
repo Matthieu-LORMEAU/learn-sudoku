@@ -3,6 +3,12 @@ import { Messages, joinList } from './en';
 export const JA: Messages = {
   name: '日本語',
   nav: { main: 'メイン', play: 'プレイ', techniques: 'テクニック', language: '言語' },
+  install: {
+    label: 'アプリをインストール',
+    text: 'Learn Sudoku をインストール：ワンタップで、オフラインでも遊べます。',
+    install: 'インストール',
+    dismiss: '後で',
+  },
   levels: { easy: 'かんたん', medium: 'ふつう', hard: 'むずかしい', expert: 'エキスパート' },
   error: 'エラーが発生しました。もう一度お試しください。',
   play: {

@@ -67,6 +67,7 @@ export interface Messages {
   /** The language's own name, in the language picker. */
   name: string;
   nav: { main: string; play: string; techniques: string; language: string };
+  install: { label: string; text: string; install: string; dismiss: string };
   levels: Record<Level, string>;
   error: string;
   play: {
@@ -169,6 +170,12 @@ export const joinList = (items: string[], and: string, separator = ', '): string
 export const EN: Messages = {
   name: 'English',
   nav: { main: 'Main', play: 'Play', techniques: 'Techniques', language: 'Language' },
+  install: {
+    label: 'Install the app',
+    text: 'Install Learn Sudoku: play in one tap, even offline.',
+    install: 'Install',
+    dismiss: 'Not now',
+  },
   levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' },
   error: 'Something went wrong. Please try again.',
   play: {

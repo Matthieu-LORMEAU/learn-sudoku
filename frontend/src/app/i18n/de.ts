@@ -5,6 +5,12 @@ const HOUSES = { row: 'Zeile', column: 'Spalte', box: 'Block' } as const;
 export const DE: Messages = {
   name: 'Deutsch',
   nav: { main: 'Hauptmenü', play: 'Spielen', techniques: 'Techniken', language: 'Sprache' },
+  install: {
+    label: 'App installieren',
+    text: 'Installiere Learn Sudoku: mit einem Tippen spielen, auch offline.',
+    install: 'Installieren',
+    dismiss: 'Später',
+  },
   levels: { easy: 'Leicht', medium: 'Mittel', hard: 'Schwer', expert: 'Experte' },
   error: 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
   play: {
