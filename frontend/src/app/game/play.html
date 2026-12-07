@@ -1,124 +1,160 @@
-<div class="controls">
-  <mat-button-toggle-group
-    aria-label="Level"
-    [value]="level()"
-    (change)="level.set($event.value)"
-    hideSingleSelectionIndicator
-  >
-    @for (option of levels; track option) {
-      <mat-button-toggle [value]="option">{{ option | titlecase }}</mat-button-toggle>
-    }
-  </mat-button-toggle-group>
-  <button
-    matButton="outlined"
-    type="button"
-    [disabled]="state.loading()"
-    (click)="state.newGame(level())"
-  >
-    New game
-  </button>
-</div>
-
-<h2>{{ state.difficulty() | titlecase }} puzzle</h2>
-@if (state.creating(); as creating) {
-  <p class="creating" role="status">Creating a {{ creating }} puzzle…</p>
-}
-
-<div class="layout">
-  <app-board
-    [values]="state.values()"
-    [givens]="state.givens()"
-    [notes]="state.notes()"
-    [conflicts]="state.conflicts()"
-    [hint]="state.hintShown() ? state.hint() : null"
-    [(selected)]="state.selected"
-    (cellKey)="onKey($event)"
-  />
-
-  <div class="side">
-    @if (state.solved()) {
-      <p class="solved" role="status">Solved, well done! Start a new game to keep going.</p>
-    }
-
-    @if (state.hint(); as hint) {
-      @if (lesson(); as lesson) {
-        <mat-card class="hint" appearance="outlined" aria-live="polite">
-          <mat-card-header>
-            <mat-card-title>{{ lesson.name }}</mat-card-title>
-            @if (lesson.level) {
-              <mat-card-subtitle>{{ lesson.level | titlecase }} technique</mat-card-subtitle>
-            }
-          </mat-card-header>
-          <mat-card-content>
-            @if (state.hintShown()) {
-              <p class="explanation">{{ hint.explanation }}</p>
-              <app-hint-legend [hint]="hint" />
-              @if (lesson.level) {
-                <p class="idea">{{ lesson.idea }}</p>
-              }
-            } @else {
-              <p>Try to find it on the grid before you press <em>Show me</em>.</p>
-              <p class="idea">{{ lesson.idea }}</p>
-              @if (lesson.spot) {
-                <p><strong>How to spot it:</strong> {{ lesson.spot }}</p>
-              }
-            }
-          </mat-card-content>
-          <mat-card-actions>
-            @if (state.hintShown()) {
-              <button matButton="filled" type="button" (click)="state.applyHint()">Apply</button>
-            } @else {
-              <button matButton="filled" type="button" (click)="state.showHint()">Show me</button>
-            }
-            <button matButton type="button" (click)="state.closeHint()">Close</button>
-            @if (lesson.level) {
-              <a matButton routerLink="/techniques" [fragment]="hint.technique ?? undefined"
-                >More on this technique</a
-              >
-            }
-          </mat-card-actions>
-        </mat-card>
-      }
-    }
-
-    <div class="pad" role="group" aria-label="Digits">
-      @for (digit of digits; track digit) {
-        <button
-          matButton="outlined"
-          type="button"
-          [attr.aria-label]="(state.notesMode() ? 'Note ' : 'Digit ') + digit"
-          (click)="state.enter(digit)"
-        >
-          {{ digit }}
-        </button>
-      }
-    </div>
-
-    <div class="tools">
-      <button matButton="tonal" type="button" [disabled]="!state.canUndo()" (click)="state.undo()">
-        Undo
-      </button>
-      <button matButton="tonal" type="button" [disabled]="!state.canRedo()" (click)="state.redo()">
-        Redo
-      </button>
-      <button matButton="tonal" type="button" (click)="state.erase()">Erase</button>
-      <mat-slide-toggle [checked]="state.notesMode()" (change)="state.notesMode.set($event.checked)"
-        >Notes</mat-slide-toggle
-      >
-    </div>
-
-    <button
-      matButton="filled"
-      type="button"
-      class="teach"
-      [disabled]="state.loading() || state.solved() || !state.started()"
-      (click)="state.teachMe()"
+<div class="main">
+  <div class="controls">
+    <mat-button-toggle-group
+      aria-label="Level"
+      [value]="level()"
+      (change)="level.set($event.value)"
+      hideSingleSelectionIndicator
     >
-      Teach me
+      @for (option of levels; track option) {
+        <mat-button-toggle [value]="option">{{ option | titlecase }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+    <button
+      matButton="outlined"
+      type="button"
+      [disabled]="state.loading()"
+      (click)="state.newGame(level())"
+    >
+      New game
     </button>
-    <p class="help">
-      Select a cell, then type or tap a digit. Arrows move, N toggles notes, Backspace erases,
-      Ctrl+Z undoes, Ctrl+Y redoes.
-    </p>
+    <button
+      matButton
+      type="button"
+      [attr.aria-expanded]="sharing()"
+      (click)="sharing.set(!sharing())"
+    >
+      Load or export
+    </button>
+  </div>
+
+  @if (sharing()) {
+    <app-share-panel />
+  }
+
+  <h2>
+    @if (state.difficulty(); as difficulty) {
+      {{ difficulty | titlecase }} puzzle
+    } @else {
+      Puzzle beyond Expert
+    }
+  </h2>
+  @if (state.creating(); as creating) {
+    <p class="creating" role="status">Creating a {{ creating }} puzzle…</p>
+  }
+
+  <div class="layout">
+    <app-board
+      [values]="state.values()"
+      [givens]="state.givens()"
+      [notes]="state.notes()"
+      [conflicts]="state.conflicts()"
+      [hint]="state.hintShown() ? state.hint() : null"
+      [(selected)]="state.selected"
+      (cellKey)="onKey($event)"
+    />
+
+    <div class="side">
+      @if (state.solved()) {
+        <p class="solved" role="status">Solved, well done! Start a new game to keep going.</p>
+      }
+
+      @if (state.hint(); as hint) {
+        @if (lesson(); as lesson) {
+          <mat-card class="hint" appearance="outlined" aria-live="polite">
+            <mat-card-header>
+              <mat-card-title>{{ lesson.name }}</mat-card-title>
+              @if (lesson.level) {
+                <mat-card-subtitle>{{ lesson.level | titlecase }} technique</mat-card-subtitle>
+              }
+            </mat-card-header>
+            <mat-card-content>
+              @if (state.hintShown()) {
+                <p class="explanation">{{ hint.explanation }}</p>
+                <app-hint-legend [hint]="hint" />
+                @if (lesson.level) {
+                  <p class="idea">{{ lesson.idea }}</p>
+                }
+              } @else {
+                <p>Try to find it on the grid before you press <em>Show me</em>.</p>
+                <p class="idea">{{ lesson.idea }}</p>
+                @if (lesson.spot) {
+                  <p><strong>How to spot it:</strong> {{ lesson.spot }}</p>
+                }
+              }
+            </mat-card-content>
+            <mat-card-actions>
+              @if (state.hintShown()) {
+                <button matButton="filled" type="button" (click)="state.applyHint()">Apply</button>
+              } @else {
+                <button matButton="filled" type="button" (click)="state.showHint()">Show me</button>
+              }
+              <button matButton type="button" (click)="state.closeHint()">Close</button>
+              @if (lesson.level) {
+                <a matButton routerLink="/techniques" [fragment]="hint.technique ?? undefined"
+                  >More on this technique</a
+                >
+              }
+            </mat-card-actions>
+          </mat-card>
+        }
+      }
+
+      <div class="pad" role="group" aria-label="Digits">
+        @for (digit of digits; track digit) {
+          <button
+            matButton="outlined"
+            type="button"
+            [attr.aria-label]="(state.notesMode() ? 'Note ' : 'Digit ') + digit"
+            (click)="state.enter(digit)"
+          >
+            {{ digit }}
+          </button>
+        }
+      </div>
+
+      <div class="tools">
+        <button
+          matButton="tonal"
+          type="button"
+          [disabled]="!state.canUndo()"
+          (click)="state.undo()"
+        >
+          Undo
+        </button>
+        <button
+          matButton="tonal"
+          type="button"
+          [disabled]="!state.canRedo()"
+          (click)="state.redo()"
+        >
+          Redo
+        </button>
+        <button matButton="tonal" type="button" (click)="state.erase()">Erase</button>
+        <mat-slide-toggle
+          [checked]="state.notesMode()"
+          (change)="state.notesMode.set($event.checked)"
+          >Notes</mat-slide-toggle
+        >
+      </div>
+
+      <button
+        matButton="filled"
+        type="button"
+        class="teach"
+        [disabled]="state.loading() || state.solved() || !state.started()"
+        (click)="state.teachMe()"
+      >
+        Teach me
+      </button>
+      <p class="help">
+        Select a cell, then type or tap a digit. Arrows move, N toggles notes, Backspace erases,
+        Ctrl+Z undoes, Ctrl+Y redoes.
+      </p>
+    </div>
   </div>
 </div>
+
+<aside aria-label="Your games">
+  <app-game-list />
+</aside>

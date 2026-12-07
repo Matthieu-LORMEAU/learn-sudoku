@@ -1,7 +1,17 @@
 use std::hash::{BuildHasher, RandomState};
 
-use domain::sudoku::{Difficulty, Grid, generate};
+use domain::sudoku::{Difficulty, Grid, generate, solution};
 pub use domain::sudoku::{Hint, HintError, hint};
+
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+#[error("this puzzle doesn't have exactly one solution")]
+pub struct NotOneSolution;
+
+/// The level of a puzzle from elsewhere: `None` when it needs more than the techniques taught.
+pub fn grade(puzzle: &Grid) -> Result<Option<Difficulty>, NotOneSolution> {
+    solution(puzzle).ok_or(NotOneSolution)?;
+    Ok(domain::sudoku::grade(puzzle))
+}
 
 /// A new random puzzle. Takes up to a second or two for the hardest levels: run it off the
 /// async runtime.

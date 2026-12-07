@@ -9,6 +9,7 @@ import { Play } from './play';
 const PUZZLE = [
   ...'530070000600195000098000060800060003400803001700020006060000280000419005000080079',
 ].map(Number);
+const LINE = PUZZLE.map((v) => (v === 0 ? '.' : v)).join('');
 const SOLUTION = [
   ...'534678912672195348198342567859761423426853791713924856961537284287419635345286179',
 ].map(Number);
@@ -17,6 +18,7 @@ describe('Play', () => {
   let backend: HttpTestingController;
 
   beforeEach(() => {
+    localStorage.clear();
     TestBed.configureTestingModule({
       imports: [Play],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -249,5 +251,137 @@ describe('Play', () => {
     await key(2, '4');
     expect(page.querySelector('[role="status"]')?.textContent).toContain('Solved');
     expect(button('Teach me')?.disabled).toBe(true);
+  });
+
+  describe('saved games', () => {
+    const game = (id: string, overrides: object = {}) => ({
+      id,
+      difficulty: 'medium',
+      givens: PUZZLE,
+      values: PUZZLE,
+      notes: PUZZLE.map(() => []),
+      updated: 1000,
+      ...overrides,
+    });
+    const store = (...games: object[]) =>
+      localStorage.setItem('sudoku.games', JSON.stringify(games));
+    const stored = () => JSON.parse(localStorage.getItem('sudoku.games') ?? '[]');
+
+    async function resume() {
+      const fixture = TestBed.createComponent(Play);
+      await fixture.whenStable();
+      backend.expectNone('/api/puzzles');
+      const page = fixture.nativeElement as HTMLElement;
+      const items = () => [...page.querySelectorAll<HTMLElement>('.games li')];
+      return { fixture, page, items };
+    }
+
+    it('saves each move in the browser', async () => {
+      const { key } = await render();
+      await key(2, '4');
+      expect(stored()[0].values[2]).toBe(4);
+    });
+
+    it('resumes the last game played', async () => {
+      const values = [...PUZZLE];
+      values[2] = 4;
+      store(game('recent', { values, updated: 2000 }), game('older'));
+      const { page } = await resume();
+      expect(page.querySelector('[data-cell="2"] .value')?.textContent).toBe('4');
+      expect(page.querySelector('h2')?.textContent).toContain('Medium puzzle');
+    });
+
+    it('lists saved games and switches to one', async () => {
+      const values = [...PUZZLE];
+      values[2] = 4;
+      store(game('recent', { difficulty: 'hard' }), game('older', { difficulty: 'easy', values }));
+      const { page, items, fixture } = await resume();
+      expect(items()).toHaveLength(2);
+      expect(items()[0].getAttribute('aria-current')).toBe('true');
+      items()[1].querySelector('button')?.click();
+      await fixture.whenStable();
+      expect(page.querySelector('h2')?.textContent).toContain('Easy puzzle');
+      expect(page.querySelector('[data-cell="2"] .value')?.textContent).toBe('4');
+    });
+
+    it('deletes a saved game, but not the one being played', async () => {
+      store(game('recent'), game('older'));
+      const { items, fixture } = await resume();
+      expect(items()[0].textContent).not.toContain('Delete');
+      [...items()[1].querySelectorAll('button')]
+        .find((b) => b.textContent?.includes('Delete'))
+        ?.click();
+      await fixture.whenStable();
+      expect(items()).toHaveLength(1);
+      expect(stored()).toHaveLength(1);
+    });
+  });
+
+  describe('load and export', () => {
+    async function openPanel() {
+      const ui = await render();
+      ui.button('Load or export')?.click();
+      await ui.fixture.whenStable();
+      const textarea = (label: string) =>
+        [...ui.page.querySelectorAll('textarea')].find(
+          (t) =>
+            t.getAttribute('aria-label') === label || t.labels?.[0]?.textContent?.includes(label),
+        ) as HTMLTextAreaElement;
+      const type = async (text: string) => {
+        const field = textarea('Puzzle to load');
+        field.value = text;
+        field.dispatchEvent(new Event('input'));
+        await ui.fixture.whenStable();
+      };
+      return { ...ui, textarea, type };
+    }
+
+    it('loads a puzzle written in the standard format', async () => {
+      const ui = await openPanel();
+      await ui.type(LINE);
+      ui.button('Load')?.click();
+      const grade = backend.expectOne((r) => r.method === 'POST' && r.url === '/api/puzzles/grade');
+      expect(grade.request.body).toEqual({ cells: PUZZLE });
+      grade.flush({ difficulty: 'hard' });
+      await vi.waitFor(() =>
+        expect(ui.page.querySelector('h2')?.textContent).toContain('Hard puzzle'),
+      );
+      expect(ui.page.querySelectorAll('.games li')).toHaveLength(2);
+    });
+
+    it('names a loaded puzzle that needs more than these techniques', async () => {
+      const ui = await openPanel();
+      await ui.type(LINE);
+      ui.button('Load')?.click();
+      backend.expectOne('/api/puzzles/grade').flush({ difficulty: null });
+      await vi.waitFor(() =>
+        expect(ui.page.querySelector('h2')?.textContent).toContain('Puzzle beyond Expert'),
+      );
+    });
+
+    it('refuses text that is not a puzzle', async () => {
+      const ui = await openPanel();
+      await ui.type('12345');
+      ui.button('Load')?.click();
+      await ui.fixture.whenStable();
+      expect(ui.page.textContent).toContain('81 cells');
+      backend.expectNone('/api/puzzles/grade');
+    });
+
+    it('exports the puzzle and the grid in the standard format', async () => {
+      const ui = await render();
+      await ui.key(2, '4');
+      ui.button('Load or export')?.click();
+      await ui.fixture.whenStable();
+      const copied = vi.fn(() => Promise.resolve());
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: copied },
+        configurable: true,
+      });
+      const fields = [...ui.page.querySelectorAll<HTMLTextAreaElement>('textarea[readonly]')];
+      expect(fields.map((f) => f.value)).toEqual([LINE, '534' + LINE.slice(3)]);
+      ui.button('Copy the puzzle')?.click();
+      expect(copied).toHaveBeenCalledWith(LINE);
+    });
   });
 });

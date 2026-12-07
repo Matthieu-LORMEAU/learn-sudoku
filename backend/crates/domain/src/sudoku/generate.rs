@@ -37,8 +37,13 @@ const EASY_MIN_GIVENS: usize = 36;
 /// triple and nothing harder (about 1 attempt in 200, under 1.5 s in a release build).
 const ATTEMPTS: usize = 1000;
 
-/// The level of the hardest technique needed when solving the easiest way at each step, up to
-/// `max`; `None` when those techniques can't solve the puzzle.
+/// The level of the hardest technique needed when solving the easiest way at each step;
+/// `None` when these techniques can't solve the puzzle.
+pub fn grade(puzzle: &Grid) -> Option<Difficulty> {
+    grade_within(puzzle, Difficulty::Expert)
+}
+
+/// Like `grade`, with only the techniques up to `max`.
 fn grade_within(puzzle: &Grid, max: Difficulty) -> Option<Difficulty> {
     let mut board = Board::new(puzzle.clone());
     let mut hardest = Difficulty::Easy;
@@ -102,10 +107,6 @@ fn carve(full: &Grid, difficulty: Difficulty, rng: &mut Rng) -> (Grid, Difficult
 mod tests {
     use super::*;
     use crate::sudoku::{next_step, solution};
-
-    fn grade(puzzle: &Grid) -> Option<Difficulty> {
-        grade_within(puzzle, Difficulty::Expert)
-    }
 
     fn check_generated(difficulty: Difficulty, seed: u64) {
         let puzzle = generate(difficulty, seed);

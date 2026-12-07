@@ -53,3 +53,21 @@ test("the techniques guide walks through a real example", async ({ page }) => {
   await expect(page.getByText("See why it works")).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("a puzzle loads from text and stays in the saved games", async ({ page }) => {
+  const puzzle =
+    "53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79";
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /puzzle/ })).toBeVisible();
+  await page.getByRole("button", { name: "Load or export" }).click();
+  await page.getByRole("textbox", { name: "Puzzle to load" }).fill(puzzle);
+  await page.getByRole("button", { name: "Load", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "This puzzle" })).toHaveValue(puzzle);
+  await expect(
+    page.getByRole("complementary", { name: "Your games" }).getByRole("listitem"),
+  ).toHaveCount(2);
+  await page.reload();
+  await page.getByRole("button", { name: "Load or export" }).click();
+  await expect(page.getByRole("textbox", { name: "This puzzle" })).toHaveValue(puzzle);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

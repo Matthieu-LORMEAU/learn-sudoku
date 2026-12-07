@@ -1,0 +1,28 @@
+<h2 class="title">Your games</h2>
+<ul class="games">
+  @for (game of saved.games(); track game.id) {
+    <li [class.current]="game.id === state.id()" [attr.aria-current]="game.id === state.id()">
+      <button type="button" class="resume" (click)="state.resume(game)">
+        <span class="level">{{
+          game.difficulty ? (game.difficulty | titlecase) : 'Beyond Expert'
+        }}</span>
+        <span class="meta">
+          {{ filled(game) === 81 ? 'Complete' : filled(game) + '/81 filled' }} ·
+          {{ game.updated | date: 'short' }}
+        </span>
+      </button>
+      @if (game.id !== state.id()) {
+        <button
+          matButton
+          type="button"
+          [attr.aria-label]="'Delete the game played ' + (game.updated | date: 'short')"
+          (click)="saved.remove(game.id)"
+        >
+          Delete
+        </button>
+      }
+    </li>
+  } @empty {
+    <li class="empty">Games you play are saved in this browser.</li>
+  }
+</ul>

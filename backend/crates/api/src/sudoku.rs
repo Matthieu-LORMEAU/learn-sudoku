@@ -18,6 +18,17 @@ pub enum Level {
     Expert,
 }
 
+impl From<Difficulty> for Level {
+    fn from(difficulty: Difficulty) -> Self {
+        match difficulty {
+            Difficulty::Easy => Self::Easy,
+            Difficulty::Medium => Self::Medium,
+            Difficulty::Hard => Self::Hard,
+            Difficulty::Expert => Self::Expert,
+        }
+    }
+}
+
 impl From<Level> for Difficulty {
     fn from(level: Level) -> Self {
         match level {
@@ -40,6 +51,18 @@ pub struct Puzzle {
     difficulty: Level,
     /// 81 values row by row, 0 for an empty cell.
     cells: Vec<u8>,
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct PuzzleToGrade {
+    /// The givens: 81 values row by row, 0 for an empty cell.
+    cells: Vec<u8>,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct Grade {
+    /// No level when the puzzle needs more than the techniques taught here.
+    difficulty: Option<Level>,
 }
 
 #[derive(Deserialize, ToSchema)]
@@ -245,6 +268,12 @@ impl From<InvalidGrid> for ApiError {
     }
 }
 
+impl From<app::sudoku::NotOneSolution> for ApiError {
+    fn from(e: app::sudoku::NotOneSolution) -> Self {
+        unprocessable(e)
+    }
+}
+
 impl From<HintError> for ApiError {
     fn from(e: HintError) -> Self {
         unprocessable(e)
@@ -264,6 +293,20 @@ pub async fn new_puzzle(
     Ok(Json(Puzzle {
         difficulty: query.difficulty,
         cells: grid.values(),
+    }))
+}
+
+/// The level of a puzzle from elsewhere, if it has exactly one solution.
+#[utoipa::path(post, path = "/puzzles/grade", tag = "sudoku", request_body = PuzzleToGrade,
+    responses((status = 200, body = Grade),
+        (status = 422, description = "Not a puzzle with one solution", body = Problem)))]
+pub async fn grade_puzzle(ApiJson(body): ApiJson<PuzzleToGrade>) -> Result<Json<Grade>, ApiError> {
+    let puzzle = Grid::parse(&body.cells)?;
+    let difficulty = tokio::task::spawn_blocking(move || app::sudoku::grade(&puzzle))
+        .await
+        .map_err(ApiError::internal)??;
+    Ok(Json(Grade {
+        difficulty: difficulty.map(Level::from),
     }))
 }
 

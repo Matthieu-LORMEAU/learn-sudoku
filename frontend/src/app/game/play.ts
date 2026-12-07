@@ -15,6 +15,9 @@ import { RouterLink } from '@angular/router';
 import { Level } from '../api/models/level';
 import { LESSONS, LEVELS, Lesson, OTHER_HINTS } from '../techniques/lessons';
 import { Board } from './board';
+import { GameList } from './game-list';
+import { SavedGames } from './saved-games';
+import { SharePanel } from './share-panel';
 import { HintLegend } from './hint-legend';
 import { GameState } from './game-state';
 import { DIGITS } from './grid';
@@ -23,6 +26,7 @@ import { DIGITS } from './grid';
   selector: 'app-play',
   imports: [
     Board,
+    GameList,
     HintLegend,
     MatButton,
     MatButtonToggle,
@@ -35,6 +39,7 @@ import { DIGITS } from './grid';
     MatCardTitle,
     MatSlideToggle,
     RouterLink,
+    SharePanel,
     TitleCasePipe,
   ],
   templateUrl: './play.html',
@@ -52,7 +57,8 @@ export class Play {
   protected readonly digits = DIGITS;
   protected readonly levels = LEVELS;
   /** The level the next "New game" starts. */
-  protected readonly level = signal<Level>(this.state.difficulty());
+  protected readonly level = signal<Level>(this.state.difficulty() ?? 'easy');
+  protected readonly sharing = signal(false);
   protected readonly lesson = computed((): Lesson | null => {
     const hint = this.state.hint();
     if (hint?.technique) return LESSONS[hint.technique];
@@ -74,6 +80,9 @@ export class Play {
   }
 
   constructor() {
-    if (!this.state.started()) void this.state.newGame(this.level());
+    if (this.state.started()) return;
+    const [last] = inject(SavedGames).games();
+    if (last) this.state.resume(last);
+    else void this.state.newGame(this.level());
   }
 }

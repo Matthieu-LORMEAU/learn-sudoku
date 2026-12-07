@@ -36,6 +36,7 @@ struct ApiDoc;
 fn routes() -> OpenApiRouter<AppState> {
     let api = OpenApiRouter::new()
         .routes(routes!(sudoku::new_puzzle))
+        .routes(routes!(sudoku::grade_puzzle))
         .routes(routes!(sudoku::get_hint))
         .routes(routes!(health::health));
     OpenApiRouter::with_openapi(ApiDoc::openapi()).nest("/api", api)

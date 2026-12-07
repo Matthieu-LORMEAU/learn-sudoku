@@ -1,0 +1,34 @@
+<section class="share" aria-label="Load or export">
+  <form class="load" (submit)="$event.preventDefault(); load()">
+    <mat-form-field>
+      <mat-label>Puzzle to load</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        [formField]="toLoad.text"
+        placeholder="53..7....6..195....98....6.8..."
+      ></textarea>
+    </mat-form-field>
+    @if (toLoad.text().touched() && toLoad.text().errors().length) {
+      <p class="error" role="alert">{{ toLoad.text().errors()[0].message }}</p>
+    }
+    <button matButton="filled" type="submit" [disabled]="toLoad().submitting()">Load</button>
+  </form>
+
+  <div class="export">
+    <mat-form-field>
+      <mat-label>This puzzle</mat-label>
+      <textarea matInput rows="3" readonly [value]="puzzle()"></textarea>
+    </mat-form-field>
+    <button matButton="tonal" type="button" (click)="copy(puzzle())">Copy the puzzle</button>
+    <mat-form-field>
+      <mat-label>Your grid now</mat-label>
+      <textarea matInput rows="3" readonly [value]="grid()"></textarea>
+    </mat-form-field>
+    <button matButton="tonal" type="button" (click)="copy(grid())">Copy your grid</button>
+  </div>
+  <p class="format">
+    Standard format: 81 characters row by row, a digit or a dot for an empty cell. Most sudoku sites
+    and apps read it.
+  </p>
+</section>

@@ -1,7 +1,25 @@
 :host {
-  display: block;
-  max-width: 64rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 82rem;
   margin: 0 auto;
+}
+
+/* The saved games sit on the left when there is room, below the game on a phone. */
+@media (min-width: 64rem) {
+  :host {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  aside {
+    grid-row: 1;
+    grid-column: 1;
+  }
+}
+
+.main {
+  min-width: 0;
 }
 
 .controls {

@@ -8,7 +8,7 @@ mod techniques;
 
 use std::fmt;
 
-pub use generate::{Difficulty, generate};
+pub use generate::{Difficulty, generate, grade};
 pub use hint::{Hint, HintError, hint};
 pub use solve::solution;
 pub use techniques::{Step, Technique, next_step};

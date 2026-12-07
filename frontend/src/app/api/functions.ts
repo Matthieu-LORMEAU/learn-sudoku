@@ -7,3 +7,5 @@ export type { GetHint$Params as GetHint$Params } from './fn/sudoku/get-hint';
 export { getHint as getHint } from './fn/sudoku/get-hint';
 export type { NewPuzzle$Params as NewPuzzle$Params } from './fn/sudoku/new-puzzle';
 export { newPuzzle as newPuzzle } from './fn/sudoku/new-puzzle';
+export type { GradePuzzle$Params as GradePuzzle$Params } from './fn/sudoku/grade-puzzle';
+export { gradePuzzle as gradePuzzle } from './fn/sudoku/grade-puzzle';

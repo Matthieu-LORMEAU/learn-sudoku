@@ -1,25 +1,31 @@
-import { Injectable, WritableSignal, computed, inject, signal } from '@angular/core';
+import { Injectable, WritableSignal, computed, effect, inject, signal } from '@angular/core';
 import { Api } from '../api/api';
 import { getHint } from '../api/fn/sudoku/get-hint';
+import { gradePuzzle } from '../api/fn/sudoku/grade-puzzle';
 import { newPuzzle } from '../api/fn/sudoku/new-puzzle';
 import { Hint } from '../api/models/hint';
 import { Level } from '../api/models/level';
 import { CELLS, conflicts, sees } from './grid';
+import { SavedGame, SavedGames } from './saved-games';
 
 const empty = (): number[] => CELLS.map(() => 0);
 const noNotes = (): number[][] => CELLS.map(() => []);
+const newId = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2);
 
 interface Snapshot {
   values: number[];
   notes: number[][];
 }
 
-/** The game in progress: kept while the player visits other pages. */
+/** The game in progress, saved in the browser after every move. */
 @Injectable({ providedIn: 'root' })
 export class GameState {
   private readonly api = inject(Api);
+  private readonly saved = inject(SavedGames);
 
-  readonly difficulty = signal<Level>('easy');
+  readonly id = signal<string | null>(null);
+  /** None for a loaded puzzle that needs more than the techniques taught. */
+  readonly difficulty = signal<Level | null>('easy');
   readonly givens = signal<number[]>(empty());
   readonly values = signal<number[]>(empty());
   readonly notes = signal<number[][]>(noNotes());
@@ -42,25 +48,64 @@ export class GameState {
     () => this.started() && this.values().every((v) => v !== 0) && this.conflicts().size === 0,
   );
 
+  constructor() {
+    effect(() => {
+      const id = this.id();
+      if (!id) return;
+      this.saved.save({
+        id,
+        difficulty: this.difficulty(),
+        givens: this.givens(),
+        values: this.values(),
+        notes: this.notes(),
+        updated: Date.now(),
+      });
+    });
+  }
+
   async newGame(difficulty: Level): Promise<void> {
     this.loading.set(true);
     this.creating.set(difficulty);
     try {
       const puzzle = await this.api.invoke(newPuzzle, { difficulty });
-      this.difficulty.set(puzzle.difficulty);
-      this.givens.set(puzzle.cells);
-      this.values.set([...puzzle.cells]);
-      this.notes.set(noNotes());
-      this.undoStack.set([]);
-      this.redoStack.set([]);
-      this.selected.set(null);
-      this.closeHint();
+      this.start({ difficulty: puzzle.difficulty, givens: puzzle.cells });
     } catch {
       // The problem interceptor already shows the error to the user.
     } finally {
       this.loading.set(false);
       this.creating.set(null);
     }
+  }
+
+  /** Starts a puzzle from elsewhere, once the server checked it has one solution. */
+  async load(givens: number[]): Promise<boolean> {
+    this.loading.set(true);
+    try {
+      const grade = await this.api.invoke(gradePuzzle, { body: { cells: givens } });
+      this.start({ difficulty: grade.difficulty ?? null, givens });
+      return true;
+    } catch {
+      // The problem interceptor already shows the error to the user.
+      return false;
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  resume(game: SavedGame): void {
+    this.start(game);
+  }
+
+  private start(game: Pick<SavedGame, 'difficulty' | 'givens'> & Partial<SavedGame>): void {
+    this.id.set(game.id ?? newId());
+    this.difficulty.set(game.difficulty);
+    this.givens.set(game.givens);
+    this.values.set(game.values ?? [...game.givens]);
+    this.notes.set(game.notes ?? noNotes());
+    this.undoStack.set([]);
+    this.redoStack.set([]);
+    this.selected.set(null);
+    this.closeHint();
   }
 
   isGiven(cell: number): boolean {

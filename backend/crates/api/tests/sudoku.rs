@@ -109,3 +109,28 @@ async fn a_puzzle_without_one_solution_is_a_422_problem(pool: PgPool) {
     let response = send(pool, Method::POST, "/api/hints", Some(body)).await;
     assert_problem(&response, StatusCode::UNPROCESSABLE_ENTITY);
 }
+
+#[sqlx::test(migrator = "app::MIGRATOR")]
+async fn a_loaded_puzzle_is_graded(pool: PgPool) {
+    let body = json!({ "cells": cells(PUZZLE) });
+    let response = send(pool, Method::POST, "/api/puzzles/grade", Some(body)).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(json_body(response).await["difficulty"], "easy");
+}
+
+#[sqlx::test(migrator = "app::MIGRATOR")]
+async fn a_puzzle_beyond_the_techniques_has_no_level(pool: PgPool) {
+    let escargot =
+        cells("100007090030020008009600500005300900010080002600004000300000010040000007007000300");
+    let body = json!({ "cells": escargot });
+    let response = send(pool, Method::POST, "/api/puzzles/grade", Some(body)).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(json_body(response).await["difficulty"], Value::Null);
+}
+
+#[sqlx::test(migrator = "app::MIGRATOR")]
+async fn a_loaded_puzzle_without_one_solution_is_a_422_problem(pool: PgPool) {
+    let body = json!({ "cells": vec![0_u8; 81] });
+    let response = send(pool, Method::POST, "/api/puzzles/grade", Some(body)).await;
+    assert_problem(&response, StatusCode::UNPROCESSABLE_ENTITY);
+}
