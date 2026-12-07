@@ -5,6 +5,15 @@ const HOUSES = { row: 'Zeile', column: 'Spalte', box: 'Block' } as const;
 export const DE: Messages = {
   name: 'Deutsch',
   nav: { main: 'Hauptmenü', play: 'Spielen', techniques: 'Techniken', language: 'Sprache' },
+  seo: {
+    playTitle: 'Learn Sudoku · Kostenlos Sudoku spielen, mit Tipps, die es dir beibringen',
+    playDescription:
+      'Spiele kostenlos Sudoku, von leicht bis Experte. Nicht weiter? Ein Tipp erklärt Schritt für Schritt die passende Technik.',
+    techniquesTitle: 'Sudoku-Lösungstechniken, mit Beispielen · Learn Sudoku',
+    techniquesDescription:
+      'Lerne Sudoku-Lösungstechniken an echten Beispielen: versteckte und nackte Singles, Paare, X-Wing, Swordfish, XY-Wing und mehr.',
+    techniqueTitle: (name) => `${name}: Sudoku-Technik erklärt, mit Beispiel · Learn Sudoku`,
+  },
   install: {
     label: 'App installieren',
     text: 'Installiere Learn Sudoku: mit einem Tippen spielen, auch offline.',
@@ -86,6 +95,7 @@ export const DE: Messages = {
   },
   techniques: {
     title: 'Lösungstechniken',
+    all: 'Alle Techniken',
     introBefore:
       'Jedes Rätsel hier lässt sich allein mit Logik lösen, mit den Techniken unten: Die Stufe ' +
       'eines Rätsels ist die der schwierigsten Technik, die es braucht. Öffne eine Technik, um ' +

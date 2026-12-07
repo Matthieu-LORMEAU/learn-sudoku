@@ -68,6 +68,14 @@ export interface Messages {
   name: string;
   nav: { main: string; play: string; techniques: string; language: string };
   install: { label: string; text: string; install: string; dismiss: string };
+  /** What search engines show of each page. */
+  seo: {
+    playTitle: string;
+    playDescription: string;
+    techniquesTitle: string;
+    techniquesDescription: string;
+    techniqueTitle: (name: string) => string;
+  };
   levels: Record<Level, string>;
   error: string;
   play: {
@@ -136,6 +144,8 @@ export interface Messages {
   };
   techniques: {
     title: string;
+    /** The link back to the list. */
+    all: string;
     introBefore: string;
     teachMe: string;
     introAfter: string;
@@ -170,6 +180,15 @@ export const joinList = (items: string[], and: string, separator = ', '): string
 export const EN: Messages = {
   name: 'English',
   nav: { main: 'Main', play: 'Play', techniques: 'Techniques', language: 'Language' },
+  seo: {
+    playTitle: 'Learn Sudoku · Play free sudoku with hints that teach you',
+    playDescription:
+      'Play free sudoku puzzles from easy to expert. Stuck? Get a hint that explains the technique to use, step by step, and become a better solver.',
+    techniquesTitle: 'Sudoku solving techniques, with examples · Learn Sudoku',
+    techniquesDescription:
+      'Learn sudoku solving techniques with worked examples: hidden and naked singles, pairs, pointing, X-Wing, Swordfish, XY-Wing and more.',
+    techniqueTitle: (name) => `${name}: sudoku technique explained, with an example · Learn Sudoku`,
+  },
   install: {
     label: 'Install the app',
     text: 'Install Learn Sudoku: play in one tap, even offline.',
@@ -249,6 +268,7 @@ export const EN: Messages = {
   },
   techniques: {
     title: 'Solving techniques',
+    all: 'All techniques',
     introBefore:
       "Every puzzle here can be solved with logic alone, using the techniques below: a puzzle's " +
       'level is the hardest one it needs. Open a technique to try it on a real position. Stuck ' +

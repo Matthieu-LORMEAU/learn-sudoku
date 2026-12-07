@@ -7,6 +7,16 @@ const du = (text: string): string => text.replaceAll('de le bloc', 'du bloc');
 export const FR: Messages = {
   name: 'Français',
   nav: { main: 'Principal', play: 'Jouer', techniques: 'Techniques', language: 'Langue' },
+  seo: {
+    playTitle: 'Learn Sudoku · Sudoku gratuit, avec des indices qui vous apprennent',
+    playDescription:
+      'Jouez gratuitement au sudoku, de facile à expert. Bloqué ? Un indice explique la technique à utiliser, pas à pas, pour progresser.',
+    techniquesTitle: 'Techniques de résolution du sudoku, avec exemples · Learn Sudoku',
+    techniquesDescription:
+      'Apprenez les techniques du sudoku avec des exemples : singletons cachés et nus, paires, pointage, X-Wing, Swordfish, XY-Wing et plus.',
+    techniqueTitle: (name) =>
+      `${name} : technique de sudoku expliquée, avec un exemple · Learn Sudoku`,
+  },
   install: {
     label: 'Installer l’application',
     text: 'Installez Learn Sudoku : jouez en un geste, même hors ligne.',
@@ -88,6 +98,7 @@ export const FR: Messages = {
   },
   techniques: {
     title: 'Techniques de résolution',
+    all: 'Toutes les techniques',
     introBefore:
       'Chaque grille ici se résout par la logique seule, avec les techniques ci-dessous : le ' +
       'niveau d’une grille est celui de la plus difficile dont elle a besoin. Ouvrez une technique ' +

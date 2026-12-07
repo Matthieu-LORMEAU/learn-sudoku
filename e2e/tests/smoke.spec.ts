@@ -43,3 +43,13 @@ test("search engines get robots.txt, the sitemap and each page's description", a
   await expect(page).toHaveTitle(/techniques/i);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /X-Wing/);
 });
+
+test("each page arrives already written, for crawlers that don't run JavaScript", async ({
+  request,
+}) => {
+  const html = await (await request.get("/fr/techniques/x-wing")).text();
+  expect(html).toContain('<html lang="fr"');
+  expect(html).toMatch(/<title>X-Wing[^<]*<\/title>/);
+  expect(html).toContain("Comment la repérer");
+  expect(html).toContain('hreflang="de" href="https://learn-sudoku.org/de/techniques/x-wing"');
+});
