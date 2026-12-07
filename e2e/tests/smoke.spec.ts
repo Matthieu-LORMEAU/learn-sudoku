@@ -23,3 +23,12 @@ test("the home page has no accessibility violations", async ({ page }) => {
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test("the site can be installed as an app that updates", async ({ request }) => {
+  const manifest = await request.get("/manifest.webmanifest");
+  expect(manifest.headers()["content-type"]).toBe("application/manifest+json");
+  expect(await manifest.json()).toMatchObject({ name: "Learn Sudoku" });
+  // A service worker cached for a year would keep visitors on an old release.
+  const worker = await request.get("/ngsw-worker.js");
+  expect(worker.headers()["cache-control"]).toBe("no-cache");
+});

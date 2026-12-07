@@ -4,10 +4,12 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatToolbar } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Errors } from './errors';
+import { InstallBanner } from './install/install-banner';
 import { I18n, LANGS } from './i18n/i18n';
 
 @Component({
   imports: [
+    InstallBanner,
     MatButton,
     MatMenu,
     MatMenuItem,
