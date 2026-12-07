@@ -3,6 +3,7 @@ mat-toolbar {
   --mat-toolbar-container-text-color: var(--cream);
   --mat-button-text-label-text-color: var(--cream);
   gap: 16px;
+  padding-block: 8px;
   box-shadow: 0 2px 8px rgb(60 30 10 / 25%);
   flex-wrap: wrap;
   height: auto;
@@ -33,7 +34,7 @@ nav {
   margin-left: auto;
 }
 
-/* On a phone: logo and flag on the first row, the links below. */
+/* On a phone: logo and language on the first row, the links below. */
 @media (max-width: 600px) {
   nav {
     order: 3;
@@ -41,14 +42,15 @@ nav {
   }
 }
 
-.lang img {
-  display: block;
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 40%);
+.lang svg {
+  margin-right: 6px;
 }
 
+/* The current page: underlined, so it reads as "you are here" rather than a pressed button. */
 .active {
-  background: rgb(255 248 238 / 18%);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
 }
 
 main {
@@ -60,11 +62,4 @@ main {
   border-radius: 12px;
   background: var(--mat-sys-error-container);
   color: var(--mat-sys-on-error-container);
-}
-
-.flag {
-  margin-right: 8px;
-  vertical-align: middle;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
 }

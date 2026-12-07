@@ -1,23 +1,20 @@
 <div class="main">
   <div class="controls">
-    <mat-button-toggle-group
-      [attr.aria-label]="t().play.level"
-      [value]="level()"
-      (change)="level.set($event.value)"
-      hideSingleSelectionIndicator
-    >
-      @for (option of levels; track option) {
-        <mat-button-toggle [value]="option">{{ t().levels[option] }}</mat-button-toggle>
-      }
-    </mat-button-toggle-group>
     <button
       matButton="outlined"
       type="button"
       [disabled]="state.loading()"
-      (click)="state.newGame(level())"
+      [matMenuTriggerFor]="levelMenu"
     >
       {{ t().play.newGame }}
     </button>
+    <mat-menu #levelMenu="matMenu" [aria-label]="t().play.level">
+      @for (option of levels; track option) {
+        <button mat-menu-item type="button" (click)="state.newGame(option)">
+          {{ t().levels[option] }}
+        </button>
+      }
+    </mat-menu>
     <button
       [matButton]="sharing() ? 'tonal' : 'text'"
       type="button"

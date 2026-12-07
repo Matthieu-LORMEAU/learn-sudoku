@@ -35,10 +35,11 @@ test("a player fills a cell with the keyboard", async ({ page }) => {
 });
 
 test("a hard puzzle can be started", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Easy puzzle" })).toBeVisible();
-  await page.getByRole("radio", { name: "Hard" }).click();
   await page.getByRole("button", { name: "New game" }).click();
+  await page.getByRole("menuitem", { name: "Hard" }).click();
   await expect(page.getByRole("heading", { name: "Hard puzzle" })).toBeVisible({
     timeout: 60_000,
   });

@@ -86,6 +86,34 @@ export const DE: Messages = {
       'sie an einer echten Stellung auszuprobieren. Kommst du in einem Spiel nicht weiter?',
     teachMe: 'Bring es mir bei',
     introAfter: 'findet die einfachste Technik, die in deinem Gitter funktioniert.',
+    glossaryTitle: 'Begriffe',
+    glossary: [
+      {
+        term: 'Zelle',
+        meaning:
+          'eines der 81 Felder, benannt etwa R1C5: Zeile 1, Spalte 5 (R für „row“, C für „column“).',
+      },
+      {
+        term: 'Zeile, Spalte',
+        meaning: '9 Zellen waagerecht oder senkrecht, von oben und von links gezählt.',
+      },
+      {
+        term: 'Block',
+        meaning: 'eines der neun 3×3-Quadrate, Zeile für Zeile von oben links gezählt.',
+      },
+      {
+        term: 'Bereich',
+        meaning: 'eine Zeile, eine Spalte oder ein Block: Jeder enthält jede Ziffer genau einmal.',
+      },
+      { term: 'Kandidat', meaning: 'eine Ziffer, die eine Zelle noch annehmen kann.' },
+      { term: 'Notiz', meaning: 'ein klein in eine Zelle geschriebener Kandidat.' },
+      { term: 'Vorgabe', meaning: 'eine Ziffer, die von Anfang an im Rätsel steht.' },
+      {
+        term: 'Sehen',
+        meaning:
+          'zwei Zellen sehen sich, wenn sie einen Bereich teilen; sie können nicht dieselbe Ziffer haben.',
+      },
+    ],
     howToSpot: 'So erkennst du sie:',
     rare: 'Noch kein Beispiel: Diese Technik ist so selten, dass keines von 1.600 erzeugten Rätseln sie brauchte.',
     find: '1. Finde sie',

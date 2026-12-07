@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import {
   MatCard,
   MatCardActions,
@@ -11,7 +11,6 @@ import {
 } from '@angular/material/card';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { RouterLink } from '@angular/router';
-import { Level } from '../api/models/level';
 import { I18n } from '../i18n/i18n';
 import { explain } from '../i18n/explain';
 import { LEVELS, TECHNIQUE_LEVELS } from '../techniques/lessons';
@@ -30,8 +29,9 @@ import { DIGITS } from './grid';
     GameList,
     HintLegend,
     MatButton,
-    MatButtonToggle,
-    MatButtonToggleGroup,
+    MatMenu,
+    MatMenuItem,
+    MatMenuTrigger,
     MatCard,
     MatCardActions,
     MatCardContent,
@@ -56,8 +56,6 @@ export class Play {
   protected readonly state = inject(GameState);
   protected readonly digits = DIGITS;
   protected readonly levels = LEVELS;
-  /** The level the next "New game" starts. */
-  protected readonly level = signal<Level>(this.state.difficulty() ?? 'easy');
   protected readonly sharing = signal(false);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
@@ -96,6 +94,6 @@ export class Play {
     if (this.state.started()) return;
     const [last] = inject(SavedGames).games();
     if (last) this.state.resume(last);
-    else void this.state.newGame(this.level());
+    else void this.state.newGame('easy');
   }
 }

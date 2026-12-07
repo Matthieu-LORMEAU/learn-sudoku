@@ -169,11 +169,13 @@ describe('Play', () => {
 
   it('starts a puzzle of the chosen level', async () => {
     const { page, button, fixture } = await render();
-    const hard = [...page.querySelectorAll('mat-button-toggle button')].find(
-      (b) => b.textContent?.trim() === 'Hard',
-    ) as HTMLButtonElement;
-    hard.click();
+    expect(page.querySelector('mat-button-toggle-group')).toBeNull();
     button('New game')?.click();
+    await fixture.whenStable();
+    const hard = [...document.querySelectorAll<HTMLButtonElement>('[mat-menu-item]')].find(
+      (b) => b.textContent?.trim() === 'Hard',
+    );
+    hard?.click();
     await fixture.whenStable();
     expect(page.textContent).toContain('Creating a new hard puzzle');
     expect(page.querySelector('h2')?.textContent).toContain('Easy puzzle');

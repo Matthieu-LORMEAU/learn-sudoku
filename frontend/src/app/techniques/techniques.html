@@ -5,6 +5,20 @@
   {{ t().techniques.introAfter }}
 </p>
 
+<mat-expansion-panel class="glossary">
+  <mat-expansion-panel-header>
+    <mat-panel-title>{{ t().techniques.glossaryTitle }}</mat-panel-title>
+  </mat-expansion-panel-header>
+  <dl>
+    @for (word of t().techniques.glossary; track word.term) {
+      <div>
+        <dt>{{ word.term }}</dt>
+        <dd>{{ word.meaning }}</dd>
+      </div>
+    }
+  </dl>
+</mat-expansion-panel>
+
 @for (group of levels; track group.level) {
   <section>
     <h3>{{ t().levels[group.level] }}</h3>

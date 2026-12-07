@@ -25,7 +25,9 @@ describe('Techniques', () => {
     const { page } = await render();
     const levels = [...page.querySelectorAll('h3')].map((h) => h.textContent?.trim());
     expect(levels).toEqual(['Easy', 'Medium', 'Hard', 'Expert']);
-    expect(page.querySelectorAll('mat-panel-title')).toHaveLength(14);
+    expect(
+      page.querySelectorAll('mat-expansion-panel:not(.glossary) mat-panel-title'),
+    ).toHaveLength(14);
     expect(page.querySelector('app-board')).toBeNull();
   });
 
@@ -51,6 +53,16 @@ describe('Techniques', () => {
     button(xWing, 'Another example')?.click();
     await stable();
     expect(xWing.textContent).toContain('Find it');
+  });
+
+  it('defines the words the lessons use', async () => {
+    const { page, stable } = await render();
+    const glossary = page.querySelector<HTMLElement>('.glossary');
+    glossary?.querySelector<HTMLElement>('mat-expansion-panel-header')?.click();
+    await stable();
+    const terms = [...(glossary?.querySelectorAll('dt') ?? [])].map((t) => t.textContent?.trim());
+    expect(terms).toContain('House');
+    expect(glossary?.textContent).toContain('a row, a column or a box');
   });
 
   it('says when a technique is too rare to have an example', async () => {

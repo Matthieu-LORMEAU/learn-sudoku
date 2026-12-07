@@ -25,3 +25,29 @@ mat-expansion-panel p {
 .rare {
   color: var(--mat-sys-on-surface-variant);
 }
+
+.glossary dl {
+  margin: 0;
+}
+
+.glossary dl div {
+  margin-bottom: 6px;
+}
+
+.glossary dt {
+  display: inline;
+  font-weight: 700;
+}
+
+.glossary dt::after {
+  content: ': ';
+}
+
+.glossary dd {
+  display: inline;
+  margin: 0;
+}
+
+.intro a {
+  color: var(--mat-sys-primary);
+}

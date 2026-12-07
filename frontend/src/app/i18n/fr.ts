@@ -88,6 +88,37 @@ export const FR: Messages = {
       'pour l’essayer sur une vraie position. Bloqué dans une partie ?',
     teachMe: 'Apprends-moi',
     introAfter: 'trouve la technique la plus simple qui marche sur votre grille.',
+    glossaryTitle: 'Vocabulaire',
+    glossary: [
+      {
+        term: 'Case',
+        meaning:
+          'l’un des 81 carrés, nommé par exemple R1C5 : ligne 1, colonne 5 (R pour « row », C pour « column »).',
+      },
+      {
+        term: 'Ligne, colonne',
+        meaning:
+          '9 cases à l’horizontale ou à la verticale, numérotées depuis le haut et depuis la gauche.',
+      },
+      {
+        term: 'Bloc',
+        meaning:
+          'l’un des neuf carrés 3×3, numérotés ligne par ligne depuis le coin en haut à gauche.',
+      },
+      {
+        term: 'Zone',
+        meaning:
+          'une ligne, une colonne ou un bloc : chacune contient chaque chiffre exactement une fois.',
+      },
+      { term: 'Candidat', meaning: 'un chiffre qu’une case peut encore prendre.' },
+      { term: 'Note', meaning: 'un candidat écrit en petit dans une case.' },
+      { term: 'Chiffre donné', meaning: 'un chiffre imprimé dans la grille dès le départ.' },
+      {
+        term: 'Voir',
+        meaning:
+          'deux cases se voient quand elles partagent une zone : elles ne peuvent pas avoir le même chiffre.',
+      },
+    ],
     howToSpot: 'Comment la repérer :',
     rare: 'Pas encore d’exemple : cette technique est si rare qu’aucune des 1 600 grilles générées n’en a eu besoin.',
     find: '1. Trouvez-la',

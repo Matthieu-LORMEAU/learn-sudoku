@@ -85,6 +85,37 @@ export const ES: Messages = {
       'probarla en una posición real. ¿Atascado en una partida?',
     teachMe: 'Enséñame',
     introAfter: 'encuentra la técnica más sencilla que funciona en tu cuadrícula.',
+    glossaryTitle: 'Vocabulario',
+    glossary: [
+      {
+        term: 'Celda',
+        meaning:
+          'uno de los 81 cuadros, llamado por ejemplo R1C5: fila 1, columna 5 (R de «row», C de «column»).',
+      },
+      {
+        term: 'Fila, columna',
+        meaning:
+          '9 celdas en horizontal o en vertical, numeradas desde arriba y desde la izquierda.',
+      },
+      {
+        term: 'Caja',
+        meaning:
+          'uno de los nueve cuadrados de 3×3, numerados fila por fila desde arriba a la izquierda.',
+      },
+      {
+        term: 'Zona',
+        meaning:
+          'una fila, una columna o una caja: cada una tiene cada dígito exactamente una vez.',
+      },
+      { term: 'Candidato', meaning: 'un dígito que una celda aún puede llevar.' },
+      { term: 'Nota', meaning: 'un candidato escrito en pequeño en una celda.' },
+      { term: 'Dado', meaning: 'un dígito impreso en el sudoku desde el principio.' },
+      {
+        term: 'Ver',
+        meaning:
+          'dos celdas se ven cuando comparten una zona, así que no pueden tener el mismo dígito.',
+      },
+    ],
     howToSpot: 'Cómo detectarla:',
     rare: 'Aún no hay ejemplo: esta técnica es tan rara que ninguno de los 1600 sudokus generados la necesitó.',
     find: '1. Encuéntrala',

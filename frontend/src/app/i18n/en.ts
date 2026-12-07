@@ -138,6 +138,9 @@ export interface Messages {
     introBefore: string;
     teachMe: string;
     introAfter: string;
+    glossaryTitle: string;
+    /** The words the lessons use, defined in a few words each. */
+    glossary: { term: string; meaning: string }[];
     howToSpot: string;
     rare: string;
     find: string;
@@ -245,6 +248,27 @@ export const EN: Messages = {
       'in a game?',
     teachMe: 'Teach me',
     introAfter: 'finds the easiest technique that works on your grid.',
+    glossaryTitle: 'Words used here',
+    glossary: [
+      { term: 'Cell', meaning: 'one of the 81 squares, named like R1C5: row 1, column 5.' },
+      {
+        term: 'Row, column',
+        meaning: 'a line of 9 cells across or down, numbered from the top and from the left.',
+      },
+      {
+        term: 'Box',
+        meaning: 'one of the nine 3×3 squares, numbered row by row from the top left.',
+      },
+      { term: 'House', meaning: 'a row, a column or a box: each holds every digit exactly once.' },
+      { term: 'Candidate', meaning: 'a digit a cell can still take.' },
+      { term: 'Note', meaning: 'a candidate written small in a cell.' },
+      { term: 'Given', meaning: 'a digit printed in the puzzle from the start.' },
+      {
+        term: 'Sees',
+        meaning:
+          "two cells see each other when they share a house, so they can't hold the same digit.",
+      },
+    ],
     howToSpot: 'How to spot it:',
     rare: 'No example yet: this technique is so rare that none of 1,600 generated puzzles needed it.',
     find: '1. Find it',
