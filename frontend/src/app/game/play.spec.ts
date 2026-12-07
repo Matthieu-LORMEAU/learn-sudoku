@@ -160,6 +160,22 @@ describe('Play', () => {
     expect(label(2)).toBe('Row 1, column 3: empty');
   });
 
+  it('the same button clears the notes once there are some, and undo brings them back', async () => {
+    const { cell, button, fixture } = await render();
+    const label = (index: number) => cell(index).querySelector('.label')?.textContent;
+    expect(button('Clear notes')).toBeUndefined();
+    button('Fill notes')?.click();
+    await fixture.whenStable();
+    expect(button('Fill notes')).toBeUndefined();
+    button('Clear notes')?.click();
+    await fixture.whenStable();
+    expect(label(2)).toBe('Row 1, column 3: empty');
+    expect(button('Fill notes')).toBeDefined();
+    button('Undo')?.click();
+    await fixture.whenStable();
+    expect(label(2)).toContain('notes');
+  });
+
   it('placing a digit removes it from the notes of its row, column and box', async () => {
     const { cell, key, button, fixture } = await render();
     button('Fill notes')?.click();

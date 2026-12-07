@@ -100,6 +100,7 @@ export interface Messages {
     redo: string;
     erase: string;
     fillNotes: string;
+    clearNotes: string;
     notes: string;
     teachMe: string;
     help: string;
@@ -219,12 +220,13 @@ export const EN: Messages = {
     redo: 'Redo',
     erase: 'Erase',
     fillNotes: 'Fill notes',
+    clearNotes: 'Clear notes',
     notes: 'Notes',
     teachMe: 'Teach me',
     help:
       'Select a cell, then type or tap a digit. Arrows move, N toggles notes, Backspace erases, ' +
       'Ctrl+Z undoes, Ctrl+Y redoes. Fill notes writes every digit each empty cell can still ' +
-      'take; placing a digit removes it from the notes it rules out.',
+      'take; placing a digit removes it from the notes it rules out. Clear notes then erases them all.',
     yourGames: 'Your games',
   },
   board: {

@@ -44,6 +44,7 @@ export class GameState {
   readonly conflicts = computed(() => conflicts(this.values()));
   readonly canUndo = computed(() => this.undoStack().length > 0);
   readonly canRedo = computed(() => this.redoStack().length > 0);
+  readonly hasNotes = computed(() => this.notes().some((digits) => digits.length > 0));
   readonly solved = computed(
     () => this.started() && this.values().every((v) => v !== 0) && this.conflicts().size === 0,
   );
@@ -144,6 +145,10 @@ export class GameState {
       const values = this.values();
       this.notes.set(CELLS.map((cell) => candidates(values, cell)));
     });
+  }
+
+  clearNotes(): void {
+    this.record(() => this.notes.set(noNotes()));
   }
 
   undo(): void {
