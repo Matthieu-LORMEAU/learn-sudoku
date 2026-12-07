@@ -1,6 +1,7 @@
 //! Use cases: coordinate domain rules and db calls, and own the transactions.
 
 pub mod health;
+pub mod sudoku;
 
 pub use db::{MIGRATOR, PgPool, connect, migrate};
 

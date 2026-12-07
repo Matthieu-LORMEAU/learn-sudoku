@@ -10,6 +10,7 @@ workspace = true
 
 # No db, no sqlx: routes can only go through app.
 [dependencies]
+domain.workspace = true
 app.workspace = true
 axum.workspace = true
 serde.workspace = true
@@ -22,6 +23,7 @@ utoipa.workspace = true
 utoipa-axum.workspace = true
 
 [dev-dependencies]
+serde_json.workspace = true
 sqlx.workspace = true
 
 [[bin]]

@@ -3,3 +3,7 @@
 
 export type { Health$Params as Health$Params } from './fn/health/health';
 export { health as health } from './fn/health/health';
+export type { GetHint$Params as GetHint$Params } from './fn/sudoku/get-hint';
+export { getHint as getHint } from './fn/sudoku/get-hint';
+export type { NewPuzzle$Params as NewPuzzle$Params } from './fn/sudoku/new-puzzle';
+export { newPuzzle as newPuzzle } from './fn/sudoku/new-puzzle';

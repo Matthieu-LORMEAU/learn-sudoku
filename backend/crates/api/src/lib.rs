@@ -2,6 +2,7 @@
 
 mod error;
 mod health;
+mod sudoku;
 
 use std::{any::Any, time::Duration};
 
@@ -32,7 +33,10 @@ pub struct AppState {
 struct ApiDoc;
 
 fn routes() -> OpenApiRouter<AppState> {
-    let api = OpenApiRouter::new().routes(routes!(health::health));
+    let api = OpenApiRouter::new()
+        .routes(routes!(sudoku::new_puzzle))
+        .routes(routes!(sudoku::get_hint))
+        .routes(routes!(health::health));
     OpenApiRouter::with_openapi(ApiDoc::openapi()).nest("/api", api)
 }
 

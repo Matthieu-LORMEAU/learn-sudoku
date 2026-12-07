@@ -10,5 +10,6 @@ workspace = true
 
 # app re-exports what api needs from db (pool, connect, migrate), so api never touches SQL.
 [dependencies]
+domain.workspace = true
 db.workspace = true
 thiserror.workspace = true
