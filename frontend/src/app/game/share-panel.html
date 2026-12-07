@@ -1,7 +1,7 @@
-<section class="share" aria-label="Load or export">
+<section class="share" [attr.aria-label]="t().share.region">
   <form class="load" (submit)="$event.preventDefault(); load()">
     <mat-form-field>
-      <mat-label>Puzzle to load</mat-label>
+      <mat-label>{{ t().share.toLoad }}</mat-label>
       <textarea
         matInput
         rows="3"
@@ -12,23 +12,26 @@
     @if (toLoad.text().touched() && toLoad.text().errors().length) {
       <p class="error" role="alert">{{ toLoad.text().errors()[0].message }}</p>
     }
-    <button matButton="filled" type="submit" [disabled]="toLoad().submitting()">Load</button>
+    <button matButton="filled" type="submit" [disabled]="toLoad().submitting()">
+      {{ t().share.load }}
+    </button>
   </form>
 
   <div class="export">
     <mat-form-field>
-      <mat-label>This puzzle</mat-label>
+      <mat-label>{{ t().share.thisPuzzle }}</mat-label>
       <textarea matInput rows="3" readonly [value]="puzzle()"></textarea>
     </mat-form-field>
-    <button matButton="tonal" type="button" (click)="copy(puzzle())">Copy the puzzle</button>
+    <button matButton="tonal" type="button" (click)="copy(puzzle())">
+      {{ t().share.copyPuzzle }}
+    </button>
     <mat-form-field>
-      <mat-label>Your grid now</mat-label>
+      <mat-label>{{ t().share.yourGrid }}</mat-label>
       <textarea matInput rows="3" readonly [value]="grid()"></textarea>
     </mat-form-field>
-    <button matButton="tonal" type="button" (click)="copy(grid())">Copy your grid</button>
+    <button matButton="tonal" type="button" (click)="copy(grid())">
+      {{ t().share.copyGrid }}
+    </button>
   </div>
-  <p class="format">
-    Standard format: 81 characters row by row, a digit or a dot for an empty cell. Most sudoku sites
-    and apps read it.
-  </p>
+  <p class="format">{{ t().share.format }}</p>
 </section>

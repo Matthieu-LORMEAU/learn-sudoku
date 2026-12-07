@@ -1,14 +1,16 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { tap } from 'rxjs';
+import { I18n } from './i18n/i18n';
 
 /** The message of the last failed API call, shown by the app shell. */
 @Injectable({ providedIn: 'root' })
 export class Errors {
+  private readonly t = inject(I18n).t;
   readonly message = signal<string | null>(null);
 
   show(error: unknown): void {
-    this.message.set(problemDetail(error) ?? 'Something went wrong. Please try again.');
+    this.message.set(problemDetail(error) ?? this.t().error);
   }
 
   clear(): void {

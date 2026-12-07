@@ -175,7 +175,7 @@ describe('Play', () => {
     hard.click();
     button('New game')?.click();
     await fixture.whenStable();
-    expect(page.textContent).toContain('Creating a hard puzzle');
+    expect(page.textContent).toContain('Creating a new hard puzzle');
     expect(page.querySelector('h2')?.textContent).toContain('Easy puzzle');
     backend
       .expectOne((r) => r.url === '/api/puzzles' && r.params.get('difficulty') === 'hard')

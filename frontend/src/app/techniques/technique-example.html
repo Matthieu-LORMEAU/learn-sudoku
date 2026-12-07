@@ -3,34 +3,37 @@
   <div class="steps" aria-live="polite">
     @switch (stage()) {
       @case ('find') {
-        <p class="step">1. Find it</p>
-        <p>
-          This position comes from a real puzzle. Can you find the {{ name().toLowerCase() }}? Look
-          for it, then check with <em>Show me</em>.
-        </p>
-        <button matButton="filled" type="button" (click)="show()">Show me</button>
+        <p class="step">{{ t().techniques.find }}</p>
+        <p>{{ t().techniques.findText(name()) }}</p>
+        <button matButton="filled" type="button" (click)="show()">
+          {{ t().techniques.showMe }}
+        </button>
       }
       @case ('show') {
-        <p class="step">2. See why it works</p>
-        <p>{{ example().hint.explanation }}</p>
+        <p class="step">{{ t().techniques.see }}</p>
+        <p>{{ explanation() }}</p>
         <app-hint-legend [hint]="example().hint" />
-        <button matButton="filled" type="button" (click)="apply()">Apply</button>
+        <button matButton="filled" type="button" (click)="apply()">
+          {{ t().techniques.apply }}
+        </button>
       }
       @case ('applied') {
-        <p class="step">3. Applied</p>
+        <p class="step">{{ t().techniques.applied }}</p>
         <p>
           @if (example().hint.placement; as placed) {
-            The {{ placed.digit }} is placed.
+            {{ t().techniques.placed(placed.digit) }}
           } @else {
-            {{ example().hint.eliminations.length }} candidates are gone.
+            {{ t().techniques.gone(example().hint.eliminations.length) }}
           }
-          Each step like this narrows the grid down until every cell has one answer.
+          {{ t().techniques.narrows }}
         </p>
-        <button matButton="tonal" type="button" (click)="restart()">Start over</button>
+        <button matButton="tonal" type="button" (click)="restart()">
+          {{ t().techniques.startOver }}
+        </button>
       }
     }
     @if (examples().length > 1) {
-      <button matButton type="button" (click)="next()">Another example</button>
+      <button matButton type="button" (click)="next()">{{ t().techniques.another }}</button>
     }
   </div>
 </div>

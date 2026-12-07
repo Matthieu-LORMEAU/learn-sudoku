@@ -71,3 +71,16 @@ test("a puzzle loads from text and stays in the saved games", async ({ page }) =
   await expect(page.getByRole("textbox", { name: "This puzzle" })).toHaveValue(puzzle);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("the site switches to French, hints included", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /puzzle/ })).toBeVisible();
+  await page.getByRole("button", { name: /Language/ }).click();
+  await page.getByRole("menuitem", { name: "Français" }).click();
+  await expect(page.getByRole("button", { name: "Nouvelle partie" })).toBeVisible();
+  await page.getByRole("gridcell").first().click();
+  await page.getByRole("button", { name: "Apprends-moi" }).click();
+  await page.getByRole("button", { name: "Montre-moi" }).click();
+  await expect(page.getByText("Où regarder")).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

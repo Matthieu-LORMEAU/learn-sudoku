@@ -4,16 +4,32 @@
       <img src="logo.svg" alt="" width="36" height="36" />
       <h1>{{ title }}</h1>
     </a>
-    <nav aria-label="Main">
+    <nav [attr.aria-label]="t().nav.main">
       <a
         matButton
         routerLink="/"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
-        >Play</a
+        >{{ t().nav.play }}</a
       >
-      <a matButton routerLink="/techniques" routerLinkActive="active">Techniques</a>
+      <a matButton routerLink="/techniques" routerLinkActive="active">{{ t().nav.techniques }}</a>
     </nav>
+    <button
+      matButton
+      class="lang"
+      type="button"
+      [matMenuTriggerFor]="languages"
+      [attr.aria-label]="t().nav.language + ': ' + t().name"
+    >
+      {{ t().name }}
+    </button>
+    <mat-menu #languages="matMenu">
+      @for (lang of langs; track lang) {
+        <button mat-menu-item type="button" [attr.lang]="lang" (click)="i18n.lang.set(lang)">
+          {{ i18n.names[lang] }}
+        </button>
+      }
+    </mat-menu>
   </mat-toolbar>
 </header>
 <main>

@@ -1,23 +1,23 @@
 <ul class="legend">
   @if (hint().houses.length) {
-    <li><span class="swatch house"></span>Where to look</li>
+    <li><span class="swatch house"></span>{{ t().legend.house }}</li>
   }
   @if (hint().pattern.length) {
-    <li><span class="swatch pattern"></span>The pattern</li>
+    <li><span class="swatch pattern"></span>{{ t().legend.pattern }}</li>
   }
   @if (hint().because.length) {
-    <li><span class="swatch blocking"></span>Digits that rule out the other cells</li>
+    <li><span class="swatch blocking"></span>{{ t().legend.blocking }}</li>
   }
   @if (hint().clear.length) {
-    <li><span class="swatch wrong"></span>Digit to clear</li>
+    <li><span class="swatch wrong"></span>{{ t().legend.clear }}</li>
   }
   @if (hint().addNotes.length) {
-    <li><span class="swatch pattern"></span>Note to put back</li>
+    <li><span class="swatch pattern"></span>{{ t().legend.addNote }}</li>
   }
   @if (hint().eliminations.length) {
-    <li><span class="swatch removed"></span>Candidates to remove</li>
+    <li><span class="swatch removed"></span>{{ t().legend.removed }}</li>
   }
   @if (hint().placement) {
-    <li><span class="swatch pattern"></span>Digit to place</li>
+    <li><span class="swatch pattern"></span>{{ t().legend.place }}</li>
   }
 </ul>

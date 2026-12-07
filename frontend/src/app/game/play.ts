@@ -1,4 +1,3 @@
-import { TitleCasePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
@@ -13,7 +12,9 @@ import {
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { RouterLink } from '@angular/router';
 import { Level } from '../api/models/level';
-import { LESSONS, LEVELS, Lesson, OTHER_HINTS } from '../techniques/lessons';
+import { I18n } from '../i18n/i18n';
+import { explain } from '../i18n/explain';
+import { LEVELS, TECHNIQUE_LEVELS } from '../techniques/lessons';
 import { Board } from './board';
 import { GameList } from './game-list';
 import { SavedGames } from './saved-games';
@@ -40,7 +41,6 @@ import { DIGITS } from './grid';
     MatSlideToggle,
     RouterLink,
     SharePanel,
-    TitleCasePipe,
   ],
   templateUrl: './play.html',
   styleUrl: './play.css',
@@ -59,10 +59,23 @@ export class Play {
   /** The level the next "New game" starts. */
   protected readonly level = signal<Level>(this.state.difficulty() ?? 'easy');
   protected readonly sharing = signal(false);
-  protected readonly lesson = computed((): Lesson | null => {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
+  /** What the hint panel says: a technique's lesson and level, or a mistake or reveal. */
+  protected readonly lesson = computed(() => {
     const hint = this.state.hint();
-    if (hint?.technique) return LESSONS[hint.technique];
-    return !hint || hint.kind === 'step' ? null : OTHER_HINTS[hint.kind];
+    const t = this.t();
+    if (hint?.technique) {
+      return { ...t.lessons[hint.technique], level: t.levels[TECHNIQUE_LEVELS[hint.technique]] };
+    }
+    return !hint || hint.kind === 'step'
+      ? null
+      : { ...t.otherHints[hint.kind], level: null, spot: null };
+  });
+  /** The hint in words, in the site's language. */
+  protected readonly explanation = computed(() => {
+    const hint = this.state.hint();
+    return hint ? explain(hint, this.state.values(), this.t()) : '';
   });
 
   /** Keys typed on the grid, other than arrows. */

@@ -1,5 +1,6 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { Hint } from '../api/models/hint';
+import { I18n } from '../i18n/i18n';
 
 /** What each colour on the board means, for the parts this hint has. */
 @Component({
@@ -9,4 +10,5 @@ import { Hint } from '../api/models/hint';
 })
 export class HintLegend {
   readonly hint = input.required<Hint>();
+  protected readonly t = inject(I18n).t;
 }

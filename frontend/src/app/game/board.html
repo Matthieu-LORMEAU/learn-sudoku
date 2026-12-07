@@ -1,4 +1,10 @@
-<div class="board" role="grid" aria-label="Sudoku grid" tabindex="-1" (keydown)="onKey($event)">
+<div
+  class="board"
+  role="grid"
+  [attr.aria-label]="t().board.grid"
+  tabindex="-1"
+  (keydown)="onKey($event)"
+>
   @for (row of rows; track row) {
     <div class="row" role="row">
       @for (cell of cells().slice(row * 9, row * 9 + 9); track cell.index) {

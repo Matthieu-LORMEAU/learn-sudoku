@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, inject, input, model, output } from '@angular/core';
 import { Hint } from '../api/models/hint';
+import { I18n } from '../i18n/i18n';
 import { CELLS, DIGITS, ROWS, colOf, inHouse, rowOf, sees } from './grid';
 
 interface CellView {
@@ -42,6 +43,7 @@ const KEYS_TO_MOVES: Record<string, number> = {
   styleUrl: './board.css',
 })
 export class Board {
+  protected readonly t = inject(I18n).t;
   readonly values = input.required<number[]>();
   readonly givens = input.required<number[]>();
   readonly notes = input<number[][]>(CELLS.map(() => []));
@@ -117,8 +119,11 @@ export class Board {
   }
 
   private label(cell: number, value: number, given: boolean, notes: number[]): string {
-    const where = `Row ${rowOf(cell) + 1}, column ${colOf(cell) + 1}`;
-    if (value !== 0) return `${where}: ${value}${given ? ', given' : ''}`;
-    return notes.length ? `${where}: empty, notes ${notes.join(' ')}` : `${where}: empty`;
+    const t = this.t().board;
+    const where = t.cell(rowOf(cell) + 1, colOf(cell) + 1);
+    if (value !== 0) return `${where}: ${value}${given ? `, ${t.given}` : ''}`;
+    return notes.length
+      ? `${where}: ${t.empty}, ${t.notes(notes.join(' '))}`
+      : `${where}: ${t.empty}`;
   }
 }

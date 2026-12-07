@@ -29,6 +29,10 @@ nav {
   gap: 4px;
 }
 
+.lang {
+  margin-left: auto;
+}
+
 .active {
   background: rgb(255 248 238 / 18%);
 }

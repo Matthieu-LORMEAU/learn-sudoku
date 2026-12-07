@@ -1,4 +1,3 @@
-import { TitleCasePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import {
   MatAccordion,
@@ -8,9 +7,17 @@ import {
   MatExpansionPanelTitle,
 } from '@angular/material/expansion';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Technique } from '../api/models/technique';
 import { EXAMPLES } from './examples';
-import { LESSONS, LEVELS } from './lessons';
+import { I18n } from '../i18n/i18n';
+import { LEVELS, TECHNIQUE_LEVELS } from './lessons';
 import { TechniqueExample } from './technique-example';
+
+const TECHNIQUES = Object.keys(TECHNIQUE_LEVELS).filter(isTechnique);
+
+function isTechnique(id: string): id is Technique {
+  return id in TECHNIQUE_LEVELS;
+}
 
 @Component({
   selector: 'app-techniques',
@@ -22,7 +29,6 @@ import { TechniqueExample } from './technique-example';
     MatExpansionPanelTitle,
     RouterLink,
     TechniqueExample,
-    TitleCasePipe,
   ],
   templateUrl: './techniques.html',
   styleUrl: './techniques.css',
@@ -30,10 +36,12 @@ import { TechniqueExample } from './technique-example';
 export class Techniques {
   /** The technique a link points at (`/techniques#xWing`) starts open. */
   protected readonly open = inject(ActivatedRoute).snapshot.fragment;
+  protected readonly t = inject(I18n).t;
   protected readonly levels = LEVELS.map((level) => ({
     level,
-    techniques: Object.entries(LESSONS)
-      .filter(([, lesson]) => lesson.level === level)
-      .map(([id, lesson]) => ({ id, lesson, examples: EXAMPLES[id] ?? [] })),
+    techniques: TECHNIQUES.filter((id) => TECHNIQUE_LEVELS[id] === level).map((id) => ({
+      id,
+      examples: EXAMPLES[id] ?? [],
+    })),
   }));
 }

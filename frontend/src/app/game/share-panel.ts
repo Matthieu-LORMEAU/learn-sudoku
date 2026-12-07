@@ -1,8 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, form, required, submit, validate } from '@angular/forms/signals';
+import { FormField, form, submit, validate } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { I18n } from '../i18n/i18n';
 import { GameState } from './game-state';
 import { parseStandard, toStandard } from './standard-format';
 
@@ -15,20 +16,17 @@ import { parseStandard, toStandard } from './standard-format';
 })
 export class SharePanel {
   protected readonly state = inject(GameState);
+  protected readonly t = inject(I18n).t;
   protected readonly puzzle = computed(() => toStandard(this.state.givens()));
   protected readonly grid = computed(() => toStandard(this.state.values()));
 
+  // Messages are read when the field is checked, so they follow the language.
   protected readonly toLoad = form(signal({ text: '' }), (f) => {
-    required(f.text, { message: 'Paste a puzzle first.' });
-    validate(f.text, ({ value }) =>
-      value() && !parseStandard(value())
-        ? {
-            kind: 'format',
-            message:
-              'This is not a puzzle: write its 81 cells row by row, a digit or a dot for each.',
-          }
-        : null,
-    );
+    validate(f.text, ({ value }) => {
+      const share = this.t().share;
+      if (!value().trim()) return { kind: 'required', message: share.required };
+      return parseStandard(value()) ? null : { kind: 'format', message: share.notAPuzzle };
+    });
   });
 
   protected async load(): Promise<void> {
