@@ -224,7 +224,7 @@ export const EN: Messages = {
     notes: 'Notes',
     teachMe: 'Teach me',
     help:
-      'Select a cell, then type or tap a digit. Arrows move, N toggles notes, Backspace erases, ' +
+      'Select a cell, then type or tap a digit. Arrows move, Space or tapping the cell again switches notes, Backspace erases, ' +
       'Ctrl+Z undoes, Ctrl+Y redoes. Fill notes writes every digit each empty cell can still ' +
       'take; placing a digit removes it from the notes it rules out. Clear notes then erases them all.',
     yourGames: 'Your games',

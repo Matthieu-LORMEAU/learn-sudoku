@@ -82,7 +82,7 @@ export class Play {
       this.state.enter(Number(event.key));
     } else if (['Backspace', 'Delete', '0'].includes(event.key)) {
       this.state.erase();
-    } else if (event.key.toLowerCase() === 'n' && !event.ctrlKey && !event.metaKey) {
+    } else if (event.key === ' ') {
       this.state.notesMode.update((on) => !on);
     } else {
       return;

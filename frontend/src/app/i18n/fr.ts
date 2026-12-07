@@ -51,7 +51,7 @@ export const FR: Messages = {
     notes: 'Notes',
     teachMe: 'Apprends-moi',
     help:
-      'Choisissez une case, puis tapez ou touchez un chiffre. Les flèches déplacent, N active les ' +
+      'Choisissez une case, puis tapez ou touchez un chiffre. Les flèches déplacent, Espace ou un 2e appui sur la case bascule les ' +
       'notes, Retour arrière efface, Ctrl+Z annule, Ctrl+Y rétablit. « Remplir les notes » écrit ' +
       'tous les chiffres encore possibles dans chaque case vide ; placer un chiffre le retire des ' +
       'notes qu’il exclut. « Effacer les notes » les retire toutes.',
