@@ -53,3 +53,10 @@ test("each page arrives already written, for crawlers that don't run JavaScript"
   expect(html).toContain("Comment la repérer");
   expect(html).toContain('hreflang="de" href="https://learn-sudoku.org/de/techniques/x-wing"');
 });
+
+test("reloading a page serves it at its own address, without a redirect", async ({ request }) => {
+  for (const path of ["/techniques", "/fr", "/fr/techniques/x-wing"]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(200);
+  }
+});

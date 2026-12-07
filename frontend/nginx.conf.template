@@ -33,15 +33,13 @@ server {
         proxy_pass $backend;
     }
 
-    # Angular routing: unknown paths fall back to index.html
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-
+    # Prerendered pages (/techniques → techniques/index.html), served without the folder's
+    # trailing-slash redirect; other paths fall back to index.html for Angular's routing.
     # Always revalidated, so users get a new release on their next visit.
-    location = /index.html {
+    location / {
         include /etc/nginx/snippets/security-headers.conf;
         add_header Cache-Control "no-cache" always;
+        try_files $uri $uri/index.html /index.html;
     }
 
     # nginx's MIME list lacks the web app manifest.
