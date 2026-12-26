@@ -5,6 +5,7 @@ use domain::sudoku::{
     InvalidGrid, Notes, Technique as DomainTechnique,
 };
 use serde::{Deserialize, Serialize};
+use tokio::sync::Semaphore;
 use utoipa::{IntoParams, ToSchema};
 
 use crate::{ApiError, ApiJson, ApiQuery, Problem};
@@ -280,16 +281,39 @@ impl From<HintError> for ApiError {
     }
 }
 
+/// Solving and creating puzzles costs CPU: past this many at once, more would slow everyone.
+static SOLVER_SLOTS: Semaphore = Semaphore::const_new(8);
+
+/// Runs `work` off the async runtime, or answers 503 when every slot is taken. The slot is held
+/// until the work ends, even if the request timed out: the work itself can't be interrupted.
+async fn solve<T: Send + 'static>(
+    slots: &'static Semaphore,
+    work: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, ApiError> {
+    let slot = slots.try_acquire().map_err(|_| {
+        ApiError::new(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "The server is busy. Please try again in a moment.",
+        )
+    })?;
+    tokio::task::spawn_blocking(move || {
+        let _slot = slot;
+        work()
+    })
+    .await
+    .map_err(ApiError::internal)
+}
+
 /// A new puzzle with exactly one solution, graded by the hardest technique it needs.
 #[utoipa::path(get, path = "/puzzles", tag = "sudoku", params(NewPuzzleQuery),
     responses((status = 200, body = Puzzle), (status = 400, body = Problem)))]
 pub async fn new_puzzle(
     ApiQuery(query): ApiQuery<NewPuzzleQuery>,
 ) -> Result<Json<Puzzle>, ApiError> {
-    let grid =
-        tokio::task::spawn_blocking(move || app::sudoku::new_puzzle(query.difficulty.into()))
-            .await
-            .map_err(ApiError::internal)?;
+    let grid = solve(&SOLVER_SLOTS, move || {
+        app::sudoku::new_puzzle(query.difficulty.into())
+    })
+    .await?;
     Ok(Json(Puzzle {
         difficulty: query.difficulty,
         cells: grid.values(),
@@ -302,9 +326,7 @@ pub async fn new_puzzle(
         (status = 422, description = "Not a puzzle with one solution", body = Problem)))]
 pub async fn grade_puzzle(ApiJson(body): ApiJson<PuzzleToGrade>) -> Result<Json<Grade>, ApiError> {
     let puzzle = Grid::parse(&body.cells)?;
-    let difficulty = tokio::task::spawn_blocking(move || app::sudoku::grade(&puzzle))
-        .await
-        .map_err(ApiError::internal)??;
+    let difficulty = solve(&SOLVER_SLOTS, move || app::sudoku::grade(&puzzle)).await??;
     Ok(Json(Grade {
         difficulty: difficulty.map(Level::from),
     }))
@@ -318,8 +340,43 @@ pub async fn get_hint(ApiJson(body): ApiJson<HintRequest>) -> Result<Json<Hint>,
     let puzzle = Grid::parse(&body.puzzle)?;
     let progress = Grid::parse(&body.progress)?;
     let notes = Notes::parse(&body.notes)?;
-    let hint = tokio::task::spawn_blocking(move || app::sudoku::hint(&puzzle, &progress, &notes))
-        .await
-        .map_err(ApiError::internal)??;
+    let hint = solve(&SOLVER_SLOTS, move || {
+        app::sudoku::hint(&puzzle, &progress, &notes)
+    })
+    .await??;
     Ok(Json(hint.into()))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::mpsc;
+
+    use axum::response::IntoResponse;
+
+    use super::*;
+
+    #[tokio::test]
+    async fn work_past_the_limit_is_a_503_until_a_slot_frees_up() {
+        static ONE_SLOT: Semaphore = Semaphore::const_new(1);
+        let (started, has_started) = tokio::sync::oneshot::channel();
+        let (finish, wait) = mpsc::channel::<()>();
+        let request = tokio::spawn(solve(&ONE_SLOT, move || {
+            started.send(()).unwrap();
+            wait.recv().unwrap();
+        }));
+        has_started.await.unwrap();
+
+        // The visitor leaves (or the request times out), but the work goes on.
+        request.abort();
+        assert!(request.await.unwrap_err().is_cancelled());
+        let refused = solve(&ONE_SLOT, || ()).await.unwrap_err();
+        assert_eq!(
+            refused.into_response().status(),
+            StatusCode::SERVICE_UNAVAILABLE
+        );
+
+        finish.send(()).unwrap();
+        drop(ONE_SLOT.acquire().await.unwrap());
+        assert!(solve(&ONE_SLOT, || ()).await.is_ok());
+    }
 }
