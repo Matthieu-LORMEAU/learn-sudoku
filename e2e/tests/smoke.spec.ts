@@ -60,3 +60,10 @@ test("reloading a page serves it at its own address, without a redirect", async 
     expect(response.status(), path).toBe(200);
   }
 });
+
+test("hidden files are a 404, not the home page", async ({ request }) => {
+  test.skip(!process.env["BASE_URL"], "only nginx refuses them, ng serve doesn't");
+  for (const path of ["/.env", "/.git/config", "/techniques/.env"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
