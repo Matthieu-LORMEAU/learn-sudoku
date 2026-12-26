@@ -3,6 +3,7 @@ import { EXAMPLES } from '../techniques/examples';
 import { EN } from './en';
 import { FR } from './fr';
 import { explain } from './explain';
+import { LANGS, MESSAGES } from './i18n';
 
 const hint = (fields: Partial<Hint>): Hint => ({
   kind: 'mistake',
@@ -17,6 +18,7 @@ const hint = (fields: Partial<Hint>): Hint => ({
   ...fields,
 });
 const values = Array.from({ length: 81 }, () => 0);
+const cellsNamed = (text: string) => [...new Set(text.match(/R\dC\d/g))].sort();
 
 describe('explain', () => {
   // The server explains in English too: the same words, built from the same hint.
@@ -54,6 +56,23 @@ describe('explain', () => {
     const text = example ? explain(example.hint, example.values, FR) : '';
     expect(text).toMatch(/^Dans le bloc \d, le \d ne peut aller qu’en R\dC\d/);
     expect(text).toContain('retirez-le de');
+  });
+
+  it.each(LANGS)('names the same cells in %s as in English', (lang) => {
+    const hints = [
+      ...Object.values(EXAMPLES)
+        .flatMap((examples) => examples ?? [])
+        .map((example) => ({ hint: example.hint, values: example.values })),
+      { hint: hint({ clear: [0] }), values },
+      { hint: hint({ clear: [0, 10] }), values },
+      { hint: hint({ addNotes: [{ cell: 2, digit: 4 }] }), values },
+      { hint: hint({ kind: 'reveal', placement: { cell: 80, digit: 9 } }), values },
+    ];
+    for (const { hint, values } of hints) {
+      const english = cellsNamed(explain(hint, values, EN));
+      expect(english.length).toBeGreaterThan(0);
+      expect(cellsNamed(explain(hint, values, MESSAGES[lang]))).toEqual(english);
+    }
   });
 
   it('writes French contractions', () => {
